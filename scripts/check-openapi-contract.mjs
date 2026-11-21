@@ -211,7 +211,13 @@ for (const field of ["audio", "audio_url"]) {
   );
 }
 const suno = schemas.SunoSubmitRequest;
-assert.deepEqual(suno.properties.version.enum, ["v6", "v6-wild", "v6-mini"]);
+assert.deepEqual(suno.properties.version.enum, [
+  "v6",
+  "v6-wild",
+  "v6-mini",
+  "v5.5",
+  "v5",
+]);
 assert.equal(suno.allOf[0].oneOf.length, 2);
 assert.ok(
   suno.properties.custom_model_task_id && suno.properties.persona_task_id,

@@ -57,7 +57,7 @@ curl --fail-with-body --silent --show-error \
 | `gpt_description` | string | `generate` 以外动作在灵感模式（`custom: false`）下的歌曲描述，最多 3,000 个字符 |
 | `custom` | boolean | 自定义（歌词）模式开关，见下方「自定义模式与灵感模式」 |
 | `instrumental` | boolean | `true` 表示无人声。不能与 `vocal_gender` 同时使用 |
-| `version` | string | `v6`（默认）、`v6-wild` 或 `v6-mini`，不区分大小写，价格相同 |
+| `version` | string | `v6`（默认）、`v6-wild`、`v6-mini`、`v5.5` 或 `v5`，不区分大小写，价格相同（`upload-cover` 与 `upload-extend` 仅限 V6；`add-stem` 需 V5.5 或 V6） |
 | `custom_model_task_id` | string | 你已完成的 `create-model` 任务的 `task_id`。用于替代 `version`；不能与 `version` 或 `persona_task_id` 同时使用 |
 | `persona_task_id` | string | 你已完成的 `persona` 或 `create-voice` 任务的 `task_id`。仅自定义模式 |
 | `title` | string | 最多 80 个字符 |

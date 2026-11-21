@@ -57,7 +57,7 @@ These fields mean the same thing in every action that accepts them.
 | `gpt_description` | string | Song description for inspiration mode (`custom: false`) on actions other than `generate`, at most 3,000 characters |
 | `custom` | boolean | Custom (lyrics) mode switch. See [Custom and inspiration mode](#custom-and-inspiration-mode) |
 | `instrumental` | boolean | `true` for no vocals. Cannot be combined with `vocal_gender` |
-| `version` | string | `v6` (default), `v6-wild`, or `v6-mini`, case-insensitive, same price |
+| `version` | string | `v6` (default), `v6-wild`, `v6-mini`, `v5.5`, or `v5`, case-insensitive, same price (`upload-cover` and `upload-extend` require V6; `add-stem` requires V5.5 or V6) |
 | `custom_model_task_id` | string | `task_id` of your finished `create-model` task. Use it instead of `version`; cannot be combined with `version` or `persona_task_id` |
 | `persona_task_id` | string | `task_id` of your finished `persona` or `create-voice` task. Custom mode only |
 | `title` | string | At most 80 characters |

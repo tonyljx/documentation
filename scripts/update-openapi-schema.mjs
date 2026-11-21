@@ -1013,10 +1013,10 @@ const musicFieldSchemas = {
     default: false,
     description: "No vocals. Cannot be combined with vocal_gender.",
   },
-  version: enumString(["v6", "v6-wild", "v6-mini"], {
+  version: enumString(["v6", "v6-wild", "v6-mini", "v5.5", "v5"], {
     default: "v6",
     description:
-      "Case-insensitive. All versions cost the same. Cannot be combined with custom_model_task_id.",
+      "Case-insensitive. All versions cost the same (upload-cover and upload-extend require V6; add-stem requires V5.5 or V6). Cannot be combined with custom_model_task_id.",
   }),
   custom_model_task_id: musicTaskId(
     "task_id of your SUCCEEDED create-model task. Replaces version; cannot be combined with version or persona_task_id.",

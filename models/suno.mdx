@@ -33,7 +33,7 @@ See [Submit music action](/api-reference/endpoint/submit-music) for every action
 | `prompt` | Conditional | Inspiration mode: required, at most 3,000 characters. Custom mode: lyrics, at most 5,000 characters; required unless `instrumental` is `true` |
 | `custom` | No | `false` (default) or `true` |
 | `instrumental` | No | `false` (default) or `true` for no vocals. A custom instrumental needs `prompt` or `style` |
-| `version` | No | `v6` (default), `v6-wild`, or `v6-mini` (case-insensitive), same price |
+| `version` | No | `v6` (default), `v6-wild`, `v6-mini`, `v5.5`, or `v5` (case-insensitive), same price (`upload-cover` and `upload-extend` require V6; `add-stem` requires V5.5+) |
 | `custom_model_task_id` | No | `task_id` of your finished `create-model` task, used instead of `version`. Cannot be combined with `version` or `persona_task_id` |
 | `persona_task_id` | No | Custom mode only. `task_id` of your finished `persona` task |
 | `title` | No | Custom mode only, at most 80 characters |

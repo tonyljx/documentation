@@ -33,7 +33,7 @@ Suno V6 是 Suno 的音乐模型。在 Wizzx 上它使用 `suno` model key，并
 | `prompt` | 视模式而定 | 灵感模式：必填，最多 3,000 个字符。自定义模式：歌词，最多 5,000 个字符；除非 `instrumental` 为 `true`，否则必填 |
 | `custom` | 否 | `false`（默认）或 `true` |
 | `instrumental` | 否 | `false`（默认），传 `true` 生成无人声纯音乐；自定义纯音乐需要 `prompt` 或 `style` |
-| `version` | 否 | `v6`（默认）、`v6-wild` 或 `v6-mini`（不区分大小写），价格相同 |
+| `version` | 否 | `v6`（默认）、`v6-wild`、`v6-mini`、`v5.5` 或 `v5`（不区分大小写），价格相同（`upload-cover` 与 `upload-extend` 仅限 V6；`add-stem` 需 V5.5+） |
 | `custom_model_task_id` | 否 | 你已完成的 `create-model` 任务的 `task_id`，用于替代 `version`；不能与 `version` 或 `persona_task_id` 同时使用 |
 | `persona_task_id` | 否 | 仅自定义模式。你已完成的 `persona` 任务的 `task_id` |
 | `title` | 否 | 仅自定义模式，最多 80 个字符 |
