@@ -147,10 +147,6 @@ assert.equal(kling.allOf[2].oneOf.length, 2);
 const seedance = openapi.components.schemas.SeedanceSubmitRequest;
 assert.equal(seedance.properties.resolution.enum.includes("480p"), false);
 assert.equal(seedance.allOf[0].oneOf.length, 2);
-const seedance15 = openapi.components.schemas.Seedance15ProSubmitRequest;
-assert.equal(seedance15.properties.duration.minimum, 4);
-assert.deepEqual(seedance15.properties.resolution.enum, ["720p"]);
-assert.equal(seedance15.allOf[0].oneOf.length, 2);
 
 const gptImage25 = openapi.components.schemas.GPTImage25SubmitRequest;
 assert.deepEqual(gptImage25.required, ["prompt"]);
@@ -322,11 +318,16 @@ for (const modelKey of retiredModelKeys) {
     `retired model ${modelKey} must not be published in OpenAPI`,
   );
 }
-assert.equal(
-  openapi.components.schemas.RunwayGen3SubmitRequest,
-  undefined,
-  "retired Runway Gen-3 schema must not be published",
-);
+for (const schemaName of [
+  "RunwayGen3SubmitRequest",
+  "Seedance15ProSubmitRequest",
+]) {
+  assert.equal(
+    openapi.components.schemas[schemaName],
+    undefined,
+    `retired schema ${schemaName} must not be published`,
+  );
+}
 
 assert.equal(
   openapi.components.securitySchemes.bearerAuth.bearerFormat,
@@ -432,7 +433,6 @@ const publicModelPages = [
   "gpt-image-2-5.mdx",
   "veo-3-1.mdx",
   "seedance-pro-fast.mdx",
-  "seedance-1.5-pro.mdx",
   "kling-ai.mdx",
   "kling-v3.mdx",
   "kling-v3-omni.mdx",
@@ -491,7 +491,11 @@ for (const relativePath of ["models/seedream.mdx", "zh/models/seedream.mdx"]) {
     `${relativePath} charges for input references`,
   );
 }
-const serializedDocsConfig = JSON.stringify(docsNavigation);
+// Redirects may name retired pages; everything else in docs.json may not.
+const serializedDocsConfig = JSON.stringify({
+  ...docsNavigation,
+  redirects: undefined,
+});
 for (const retiredKey of retiredModelKeys) {
   assert.equal(
     serializedDocsConfig.includes(retiredKey),

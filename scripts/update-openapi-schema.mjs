@@ -672,50 +672,6 @@ Object.assign(api.components.schemas, {
       },
     ],
   },
-  Seedance15ProSubmitRequest: {
-    type: "object",
-    additionalProperties: false,
-    required: ["prompt", "type"],
-    description:
-      "Current HTTP contract: duration is 4-12 seconds and explicit resolution is 720p. The model intends to support duration=-1 and 480p, but shared gateway binding currently rejects both. image-to-video requires 1-2 images.",
-    properties: {
-      prompt: { type: "string", minLength: 1 },
-      type: enumString(["text-to-video", "image-to-video"]),
-      image_urls: publicUrls(2),
-      duration: { type: "integer", minimum: 4, maximum: 12, default: 5 },
-      resolution: enumString(["720p"], { default: "720p" }),
-      aspect_ratio: enumString(seedanceRatios, { default: "adaptive" }),
-      seed: {
-        type: "integer",
-        minimum: -1,
-        maximum: 4294967295,
-      },
-      watermark: { type: "boolean" },
-      camera_fixed: { type: "boolean" },
-      generate_audio: { type: "boolean", default: true },
-      return_last_frame: { type: "boolean", default: false },
-    },
-    allOf: [
-      {
-        oneOf: [
-          {
-            properties: { type: enumString(["text-to-video"]) },
-            not: {
-              required: ["image_urls"],
-              properties: { image_urls: {} },
-            },
-          },
-          {
-            required: ["image_urls"],
-            properties: {
-              type: enumString(["image-to-video"]),
-              image_urls: publicUrls(2, 1),
-            },
-          },
-        ],
-      },
-    ],
-  },
   TrajectoryPoint: {
     type: "object",
     required: ["x", "y"],
@@ -2061,6 +2017,7 @@ const obsoleteSchemas = [
   "Wan26SubmitResponse",
   "CreditPricing",
   "RunwayGen3SubmitRequest",
+  "Seedance15ProSubmitRequest",
 ];
 for (const schemaName of obsoleteSchemas) {
   delete api.components.schemas[schemaName];

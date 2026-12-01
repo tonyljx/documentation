@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-01
+
+### Removed
+
+- Retired **Seedance 1.5 Pro** (`seedance-1.5-pro`): the backend now rejects submissions with `503 model_unavailable` and hides it from `/pricing`. Removed its EN/ZH model and endpoint pages, navigation entries, home cards, pricing section, agent-guide mentions, OpenAPI path and `Seedance15ProSubmitRequest` schema, and added it to `retiredModelKeys`.
+- Added Mintlify `redirects` from the four old `seedance-1.5-pro` URLs to the matching Seedance 2.0 Mini pages, and a dated EN/ZH changelog entry with migration notes. The contract check now ignores `redirects` when it scans `docs.json` for retired keys.
+
 ## 2026-11-12
 
 ### Added

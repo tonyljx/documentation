@@ -111,7 +111,7 @@ export WIZZX_API_KEY
 | 文生图 | 使用 `gpt-image-2`，不传 `image_urls`。 |
 | 图片编辑 | 使用 `gpt-image-2`，在 `image_urls` 中传入 1–10 个公网 URL。 |
 | 文生视频 | `type` 设为 `text-to-video`，省略 `image_urls`。 |
-| 首尾帧视频 | 只有模型 Schema 明确允许时才传两张图；当前为 Veo、Seedance 1.5 Pro、Seedance 2.0 Mini、Kling v3、Kling v3 Omni 和 PixVerse V6（5 或 8 秒）的图生视频。Kling AI、Seedance Pro Fast 只能传一张。 |
+| 首尾帧视频 | 只有模型 Schema 明确允许时才传两张图；当前为 Veo、Seedance 2.0 Mini、Kling v3、Kling v3 Omni 和 PixVerse V6（5 或 8 秒）的图生视频。Kling AI、Seedance Pro Fast 只能传一张。 |
 | Veo 参考图视频 | `type` 设为 `reference-to-video`，传 1–3 张图并使用 8 秒，模型为 `veo3_fast` 或 `veo3_lite`（16:9 或 9:16）。`veo3_quality` 不支持参考图模式，且仅支持 6 或 8 秒。 |
 | 音乐 | 使用 `POST /api/v1/music/{action}`，`generate` 用于生成歌曲。generate 任务通常返回两首，请返回全部曲目，而不只是第一首。基于已有曲目操作（续写、翻唱、分轨、下载等）时，传入已完成任务的 Wizzx `task_id`，并把曲目的 `result.tracks[].index` 作为 `audio_index`。只发送该动作接受的字段，其他字段会返回 422。 |
 | 未知模型 | 打开对应 API 参考并重新构造 Payload；禁止混用其他模型字段。 |
@@ -245,4 +245,4 @@ curl --fail-with-body --silent --show-error \
 
 只有在返回 `SUCCEEDED` 的结果 URL、解释终态 `FAILED`、报告 `REVIEW_REQUIRED`，或交还一个可继续查询的 Task ID 时，本次执行才算结束。
 
-如需更多模型选项，请查看 [Nano Banana 2](/zh/models/nano-banana-2)、[Seedance 1.5 Pro](/zh/models/seedance-1.5-pro) 和 API 参考导航。
+如需更多模型选项，请查看 [Nano Banana 2](/zh/models/nano-banana-2)、[Seedance 2.0 Mini](/zh/models/seedance-2-0-mini) 和 API 参考导航。

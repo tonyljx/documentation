@@ -111,7 +111,7 @@ The schemas above are the recommended general-purpose presets. Machine-readable 
 | Text-to-image | Use `gpt-image-2` without `image_urls`. |
 | Image editing | Use `gpt-image-2` with 1–10 public URLs in `image_urls`. |
 | Text-to-video | Set `type` to `text-to-video` and omit `image_urls`. |
-| First/last-frame video | Use two images only when that model Schema explicitly allows it—currently Veo, Seedance 1.5 Pro, Seedance 2.0 Mini, Kling v3, Kling v3 Omni, and PixVerse V6 (5 or 8 seconds) image-to-video. Kling AI and Seedance Pro Fast accept exactly one image. |
+| First/last-frame video | Use two images only when that model Schema explicitly allows it—currently Veo, Seedance 2.0 Mini, Kling v3, Kling v3 Omni, and PixVerse V6 (5 or 8 seconds) image-to-video. Kling AI and Seedance Pro Fast accept exactly one image. |
 | Veo reference video | Set `type` to `reference-to-video`, use 1–3 images and 8 seconds with `veo3_fast` or `veo3_lite` (16:9 or 9:16). `veo3_quality` does not support reference mode and accepts 6 or 8 seconds only. |
 | Music | Use `POST /api/v1/music/{action}`; `generate` creates songs. A generate task usually returns two tracks; return every track, not just the first. To build on a track (extend, cover, stems, download, and so on), pass the Wizzx `task_id` of a finished task and the track's `result.tracks[].index` as `audio_index`. Send only the fields the action accepts; others return 422. |
 | Unknown model | Open its API reference and construct a new payload; never mix fields from another model. |
@@ -245,4 +245,4 @@ Errors use a different envelope:
 
 The run is complete only when the agent returns result URLs for `SUCCEEDED`, explains a terminal `FAILED`, reports `REVIEW_REQUIRED`, or hands back a Task ID that can be polled later.
 
-For more model-specific options, see [Nano Banana 2](/models/nano-banana-2), [Seedance 1.5 Pro](/models/seedance-1.5-pro), and the API reference navigation.
+For more model-specific options, see [Nano Banana 2](/models/nano-banana-2), [Seedance 2.0 Mini](/models/seedance-2-0-mini), and the API reference navigation.

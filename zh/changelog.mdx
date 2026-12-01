@@ -4,6 +4,17 @@ description: "产品更新与新模型发布"
 rss: true
 ---
 
+<Update label="2026年12月1日">
+
+### Seedance 1.5 Pro 下线，请改用 Seedance 2.0 Mini
+
+- `seedance-1.5-pro` 不再接收新任务。提交会返回 HTTP 503，错误码为 `model_unavailable`，提示信息会指向 `seedance-2.0-mini`。该模型已不在 `GET /pricing` 和 `GET /v1/models` 中列出。
+- 失败的 `seedance-1.5-pro` 任务不扣积分，预扣的积分均已退回。
+- 迁移时改为提交到 `POST /api/v1/task/submit/seedance-2.0-mini`。它同样接受 `prompt`、`type`、`image_urls`（一张首帧，或首帧加尾帧）、`aspect_ratio`、`resolution`（480p 或 720p）、`generate_audio` 和 `seed`，时长为 4–15 秒。
+- 请删除 `camera_fixed`、`watermark` 和 `return_last_frame`，并把 `duration: -1` 改为固定时长。Seedance 2.0 Mini 480p 为 21 积分/秒，720p 为 44 积分/秒，音频不额外收费。
+
+</Update>
+
 <Update label="2026年11月12日">
 
 ### 开发者体验、服务发现与幂等保护

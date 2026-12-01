@@ -4,6 +4,17 @@ description: "Product updates and new model releases"
 rss: true
 ---
 
+<Update label="December 1, 2026">
+
+### Seedance 1.5 Pro is offline; use Seedance 2.0 Mini
+
+- `seedance-1.5-pro` no longer accepts new tasks. Submissions return HTTP 503 with error code `model_unavailable` and a message that points to `seedance-2.0-mini`. The model is no longer listed in `GET /pricing` or `GET /v1/models`.
+- Failed `seedance-1.5-pro` tasks were not charged; any pre-deducted credits were refunded.
+- To migrate, submit to `POST /api/v1/task/submit/seedance-2.0-mini`. It takes the same `prompt`, `type`, `image_urls` (one first frame, or first and last frames), `aspect_ratio`, `resolution` (480p or 720p), `generate_audio`, and `seed`. Duration is 4–15 seconds.
+- Remove `camera_fixed`, `watermark`, and `return_last_frame`, and send a fixed `duration` instead of `-1`. Seedance 2.0 Mini costs 21 credits/s at 480p and 44 at 720p, with audio included.
+
+</Update>
+
 <Update label="November 12, 2026">
 
 ### Developer experience, model discovery, and idempotency

@@ -50,7 +50,6 @@
                   "models/veo-3-1",
                   "models/kling-ai",
                   "models/seedance-pro-fast",
-                  "models/seedance-1.5-pro",
                   "models/kling-v3",
                   "models/kling-v3-omni",
                   "models/seedance-2-0-mini",
@@ -97,7 +96,6 @@
                   "api-reference/endpoint/submit-veo3",
                   "api-reference/endpoint/submit-kling-ai",
                   "api-reference/endpoint/submit-seedance-pro-fast",
-                  "api-reference/endpoint/submit-seedance-1.5-pro",
                   "api-reference/endpoint/submit-kling-v3",
                   "api-reference/endpoint/submit-kling-v3-omni",
                   "api-reference/endpoint/submit-seedance-2-0-mini",
@@ -177,7 +175,6 @@
                   "zh/models/veo-3-1",
                   "zh/models/kling-ai",
                   "zh/models/seedance-pro-fast",
-                  "zh/models/seedance-1.5-pro",
                   "zh/models/kling-v3",
                   "zh/models/kling-v3-omni",
                   "zh/models/seedance-2-0-mini",
@@ -224,7 +221,6 @@
                   "zh/api-reference/endpoint/submit-veo3",
                   "zh/api-reference/endpoint/submit-kling-ai",
                   "zh/api-reference/endpoint/submit-seedance-pro-fast",
-                  "zh/api-reference/endpoint/submit-seedance-1.5-pro",
                   "zh/api-reference/endpoint/submit-kling-v3",
                   "zh/api-reference/endpoint/submit-kling-v3-omni",
                   "zh/api-reference/endpoint/submit-seedance-2-0-mini",
@@ -303,5 +299,23 @@
       "cursor",
       "vscode"
     ]
-  }
+  },
+  "redirects": [
+    {
+      "source": "/models/seedance-1.5-pro",
+      "destination": "/models/seedance-2-0-mini"
+    },
+    {
+      "source": "/zh/models/seedance-1.5-pro",
+      "destination": "/zh/models/seedance-2-0-mini"
+    },
+    {
+      "source": "/api-reference/endpoint/submit-seedance-1.5-pro",
+      "destination": "/api-reference/endpoint/submit-seedance-2-0-mini"
+    },
+    {
+      "source": "/zh/api-reference/endpoint/submit-seedance-1.5-pro",
+      "destination": "/zh/api-reference/endpoint/submit-seedance-2-0-mini"
+    }
+  ]
 }

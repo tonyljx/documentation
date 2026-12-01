@@ -129,18 +129,6 @@ export const publicModels = [
     },
   },
   {
-    modelKey: "seedance-1.5-pro",
-    title: "Seedance 1.5 Pro",
-    tag: "Video generation",
-    schema: "Seedance15ProSubmitRequest",
-    example: {
-      prompt: "Ocean waves at sunrise",
-      type: "text-to-video",
-      duration: 5,
-      resolution: "720p",
-    },
-  },
-  {
     modelKey: "kling-ai",
     title: "Kling AI",
     tag: "Video generation",
@@ -256,11 +244,13 @@ export const publicModels = [
 
 // Explicitly retired public models are removed from an existing generated spec.
 // Keep them here until every checked-in OpenAPI source has stopped publishing them.
-// runway-gen3 was taken offline on 2026-09-30: submit returns 503 model_unavailable.
+// runway-gen3 was taken offline on 2026-09-30 and seedance-1.5-pro on
+// 2026-12-01: submit returns 503 model_unavailable.
 export const retiredModelKeys = [
   "eleven-labs-tts-v2",
   "eleven-labs-tts-turbo-25",
   "runway-gen3",
+  "seedance-1.5-pro",
 ];
 
 // Compatibility-only paths that are intentionally retained in the public spec.
