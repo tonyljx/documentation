@@ -1,0 +1,63 @@
+---
+title: "Wan 2.7 Image"
+description: "使用阿里巴巴万相 Wan 2.7 Image 以 1K 或 2K 生成或编辑电影感图像，支持思考模式"
+icon: "image"
+---
+
+## Wan 2.7 Image
+
+Wan 2.7 Image（`wan-2.7-image`）是阿里巴巴通义万相多模态图像生成与编辑模型，支持可选 `thinking_mode` 推理增强以理解复杂空间关系与构图指令，并支持最多 9 张公网 HTTP(S) 参考图。
+
+`resolution` 默认即为 `2K`，且 `1K` 与 `2K` 统一每张 **34 积分**（默认无水印）。如需 `4K` 文生图输出，请查看 [Wan 2.7 Image Pro](/zh/models/wan-2-7-image-pro)。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–4,000 个字符 |
+| `image_urls` | 否 | 最多 9 个公网 HTTP(S) 图片 URL |
+| `aspect_ratio` | 否 | `1:1`（默认）、`16:9`、`9:16`、`4:3`、`3:4`、`3:2`、`2:3` |
+| `resolution` | 否 | `1K` 或 `2K`（默认，不区分大小写） |
+| `negative_prompt` | 否 | 最多 1,000 个字符 |
+| `thinking_mode` | 否 | `true` 或 `false` |
+| `seed` | 否 | 非负整数（`>= 0`） |
+
+```json
+{
+  "prompt": "雨夜积水倒映出的赛博朋克有轨电车站台，电影感构图",
+  "aspect_ratio": "16:9",
+  "resolution": "2K",
+  "thinking_mode": true
+}
+```
+
+提交到 `POST /api/v1/task/submit/wan-2.7-image`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 34
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 分辨率 | 每张积分 |
+| --- | --- |
+| 1K / 2K | 34 |
+
+<Note>
+  每个请求生成一张无水印图片，`1K` 与 `2K` 统一 34 积分，参考图与 `thinking_mode` 不影响价格。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Wan 2.7 Image API 参考](/zh/api-reference/endpoint/submit-wan-2-7-image)。

@@ -1,0 +1,25 @@
+---
+title: "提交 Vidu Q4 任务"
+description: "POST Vidu Q4 图生视频或多参考生视频任务（最高 4K）"
+openapi: "POST /api/v1/task/submit/vidu-q4"
+---
+
+## 提交任务
+
+`prompt` 必填，且必须提供 `image_url`（图生视频）或 `reference_image_urls`（1–15 张，多参考生视频）二者之一。`resolution` 支持 `540p`、`720p`（默认）、`1080p`、`2k` 或 `4k`；`duration` 为 `3`–`16` 秒（默认 `5`）。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/vidu-q4 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "镜头环绕雨后山道上的复古跑车平滑运镜",
+    "image_url": "https://example.com/vintage-car.jpg",
+    "resolution": "1080p",
+    "duration": 5,
+    "generate_audio": true
+  }'
+```
+
+网关按秒计费：540p = 56、720p = 117、1080p = 148、2k = 234、4k = 480 积分/秒。实时费率以 `/pricing` 为准。

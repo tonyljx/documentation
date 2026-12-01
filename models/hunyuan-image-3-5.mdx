@@ -1,0 +1,64 @@
+---
+title: "Hunyuan Image 3.5"
+description: "Generate or edit one image with Tencent Hunyuan Image 3.5 at 1K, 2K, or 4K"
+icon: "image"
+---
+
+## Hunyuan Image 3.5
+
+Hunyuan Image 3.5 is Tencent's bilingual multimodal image generation and editing model, strong on Chinese and English cultural aesthetics, commercial posters, and portrait photography. Omit `image_urls` for text-to-image, or pass up to 5 reference images.
+
+Notably, `2K` output is billed at the same rate as `1K` (30 credits), making `2K` a strong default choice for crisp output.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–4,000 characters |
+| `image_urls` | No | Up to 5 HTTP(S) URLs or base64 `data:image/...` URIs |
+| `aspect_ratio` | No | `auto` (default), `1:1`, `2:3`, `3:2`, `3:4`, `4:3`, `4:5`, `5:4`, `9:16`, `16:9`, `21:9` |
+| `resolution` | No | `1K` (default), `2K`, `4K` (case-insensitive) |
+| `negative_prompt` | No | At most 2,000 characters |
+| `seed` | No | Non-negative integer (`>= 0`) |
+
+```json
+{
+  "prompt": "Porcelain tea set on a carved walnut table beside a rainy window, soft natural light",
+  "aspect_ratio": "3:2",
+  "resolution": "2K",
+  "negative_prompt": "overexposed, watermark"
+}
+```
+
+Submit to `POST /api/v1/task/submit/hunyuan-image-3.5`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 30
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Resolution | Credits per image |
+| --- | --- |
+| 1K | 30 |
+| 2K | 30 |
+| 4K | 40 |
+
+<Note>
+  Each request produces one image. `1K` and `2K` cost the same (30 credits). Reference images do not add a surcharge. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Hunyuan Image 3.5 API reference](/api-reference/endpoint/submit-hunyuan-image-3-5) for the machine-readable Schema.

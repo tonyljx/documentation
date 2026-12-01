@@ -1,0 +1,54 @@
+---
+title: "Recraft Crisp Upscale"
+description: "使用 Recraft Crisp Upscale 清晰放大图像并锐化边缘细节"
+icon: "image"
+---
+
+## Recraft Crisp Upscale
+
+Recraft Crisp Upscale 是 Recraft 推出的免提示词（promptless）高清放大工具，专为锐利边缘、文字图形、电商商品图与印刷素材优化，在放大分辨率的同时保持原始画面结构。
+
+请求中无需且不应包含 `prompt` 字段，只需传入 `image_url`。每个被接受的请求返回一张放大后的图片。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `image_url` | 是 | 公网 HTTP(S) 源图片 URL（不接受 `prompt` 字段） |
+
+```json
+{
+  "image_url": "https://example.com/product-draft.png"
+}
+```
+
+提交到 `POST /api/v1/task/submit/recraft-crisp-upscale`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 4
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 操作 | 每次请求积分 |
+| --- | --- |
+| Standard | 4 |
+
+<Note>
+  每次请求放大一张图片，固定消耗 4 积分。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Recraft Crisp Upscale API 参考](/zh/api-reference/endpoint/submit-recraft-crisp-upscale)。

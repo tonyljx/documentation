@@ -1,0 +1,25 @@
+---
+title: "提交 FLUX.3 Klein 任务"
+description: "POST Black Forest Labs FLUX.3 Klein 图像生成或编辑任务"
+openapi: "POST /api/v1/task/submit/flux-3-klein"
+---
+
+## 提交任务
+
+`prompt` 必填。文生图时省略 `image_urls`；图片编辑时最多传入 8 个公网 HTTP(S) 图片 URL。`resolution` 可选 `768sq`、`1k`（默认）、`1.5k`、`2k` 或 `4k`。每个被接受的请求生成一张图片。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/flux-3-klein \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "鼠尾草绿帆布上整齐平铺的露营装备插画",
+    "aspect_ratio": "1:1",
+    "resolution": "1.5k",
+    "steps": 8,
+    "output_format": "png"
+  }'
+```
+
+网关按 `resolution` 每张计费：768sq = 10、1k = 12、1.5k = 14、2k = 18、4k = 45 积分。参考图不影响价格。具体积分以 `/pricing` 为准。 完整参数说明请查看 [FLUX.3 Klein 模型指南](/zh/models/flux-3-klein)。

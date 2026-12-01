@@ -1,0 +1,64 @@
+---
+title: "Kling v4 Flash"
+description: "使用 Kling v4 Flash 从文本、首帧或最多 10 张参考图快速生成 3–20 秒 720p 视频"
+icon: "video"
+---
+
+## Kling v4 Flash
+
+Kling v4 Flash 是快手可灵 VIDEO 4.0 的高速 720p 版本。`kling-v4-flash` 支持从文本、单张首帧或最多 10 张参考图快速生成 3–20 秒视频。
+
+- **文生视频**：省略 `first_frame_image` 与 `reference_image_urls`（纯文生视频不可传 `aspect_ratio: "auto"`）。
+- **首帧图生视频**：传 `first_frame_image`（与 `reference_image_urls` 互斥）。
+- **参考图生视频**：在 `reference_image_urls` 中传入 1–10 个公网 HTTP(S) URL（与 `first_frame_image` 互斥）。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–8,000 个字符 |
+| `first_frame_image` | 否 | 首帧公网 HTTP(S) URL；与 `reference_image_urls` 互斥 |
+| `reference_image_urls` | 否 | 0–10 个公网 HTTP(S) 参考图 URL；与 `first_frame_image` 互斥 |
+| `aspect_ratio` | 否 | `16:9`（默认）、`9:16`、`1:1`、`21:9`、`4:3`、`3:4`、`auto`；纯文生视频不可传 `auto` |
+| `duration` | 否 | `3`–`20` 的整数秒，默认 `5` |
+
+每个请求生成一个 720p 视频。如需 1080p、4K、HDR 或多关键帧控制，请使用 [Kling v4](/zh/models/kling-v4)。
+
+```json
+{
+  "prompt": "阳光草甸上金毛幼犬欢快奔向镜头，浅景深画面",
+  "aspect_ratio": "16:9",
+  "duration": 5
+}
+```
+
+提交到 `POST /api/v1/task/submit/kling-v4-flash`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "6c18e3b0-4a92-4f15-8d27-9e50b2c4a125",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/kling-v4-flash.mp4"],
+    "error": "",
+    "credits_deducted": 660
+  },
+  "request_id": "3a74d9e1-8b20-4c63-9f11-2d81e5a0c226"
+}
+```
+
+### 计费
+
+Kling v4 Flash 按 720p 固定每秒单价计费，输入图片不另收费。
+
+| 分辨率 | 积分/秒 |
+| --- | --- |
+| 720p | 132 |
+
+<Note>
+  示例：默认 5 秒 720p 视频消耗 132 × 5 = 660 积分。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Kling v4 Flash API 参考](/zh/api-reference/endpoint/submit-kling-v4-flash)。

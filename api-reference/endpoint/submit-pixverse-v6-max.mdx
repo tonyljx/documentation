@@ -1,0 +1,25 @@
+---
+title: "Submit PixVerse V6 Max task"
+description: "POST a PixVerse V6 Max text-to-video or single-image video task"
+openapi: "POST /api/v1/task/submit/pixverse-v6-max"
+---
+
+## Submit task
+
+`prompt` is required (up to 5,000 characters for `text-to-video`, 2,048 characters for `image-to-video`). Omit `image_urls` for text-to-video, or pass 1 public HTTP(S) image URL for image-to-video and omit `aspect_ratio` (HTTP 422 otherwise). `type` is inferred when omitted.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/pixverse-v6-max \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Camera slowly tracks forward as autumn leaves swirl across the courtyard",
+    "image_urls": ["https://example.com/courtyard.jpg"],
+    "resolution": "720p",
+    "duration": 5,
+    "generate_audio": true
+  }'
+```
+
+The gateway charges per second by resolution and audio: 360p = 42 / 62, 540p = 62 / 76, 720p = 76 / 104, 1080p = 151 / 191 credits (silent / with audio). Read `/pricing` for the current amount.

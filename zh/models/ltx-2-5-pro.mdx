@@ -1,0 +1,68 @@
+---
+title: "LTX 2.5 Pro"
+description: "使用 LTX 2.5 Pro 从文本或图片生成 6、8 或 10 秒、720p 或 1080p、最高 50 fps 的原生有声视频"
+icon: "video"
+---
+
+## LTX 2.5 Pro
+
+LTX 2.5 Pro 是 Lightricks 的高保真音视频同步生成模型。`ltx-2.5-pro` 支持 720p 或 1080p（默认）下的文生视频与图生视频，时长为 6、8 或 10 秒，帧率最高可选 50 fps，并内置同步原生音频。
+
+- **文生视频**：省略 `image_url`，通过 `aspect_ratio` 控制画幅。
+- **图生视频**：传入公网 HTTP(S) `image_url` 驱动首帧动画（省略 `aspect_ratio`）。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–5,000 个字符 |
+| `image_url` | 否 | 图生视频的公网 HTTP(S) 图片 URL |
+| `aspect_ratio` | 否 | `16:9`（默认）、`9:16`、`1:1`、`3:2`、`2:3`；仅适用于文生视频 |
+| `resolution` | 否 | `720p` 或 `1080p`（默认） |
+| `duration` | 否 | `6`（默认）、`8` 或 `10` 秒 |
+| `fps` | 否 | `24`（默认）、`25`、`48` 或 `50`；帧率不影响每秒积分 |
+| `seed` | 否 | 大于等于 `0` 的整数 |
+
+每个请求生成一个带原生音频的视频。如需最长 20 秒、1440p 分辨率或音频驱动口型与节奏，请使用 [LTX 2.5 Fast](/zh/models/ltx-2-5-fast)。
+
+```json
+{
+  "prompt": "意式咖啡机萃取油脂流入温热玻璃杯的电影感特写镜头，饱满的咖啡馆环境音",
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "duration": 6,
+  "fps": 24
+}
+```
+
+提交到 `POST /api/v1/task/submit/ltx-2.5-pro`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "8c42e1f0-3a69-4d24-9b18-5e70a3c6d529",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/ltx-2-5-pro.mp4"],
+    "error": "",
+    "credits_deducted": 942
+  },
+  "request_id": "4d19b7a2-6f03-4e85-8a21-9c34f0e2b630"
+}
+```
+
+### 计费
+
+LTX 2.5 Pro 按秒计费，单价由 `resolution` 决定（含原生音频）；`fps` 与 `image_url` 不影响价格。
+
+| 分辨率 | 积分/秒 |
+| --- | --- |
+| 720p | 111 |
+| 1080p | 157 |
+
+<Note>
+  示例：默认 6 秒 1080p 视频消耗 157 × 6 = 942 积分；6 秒 720p 视频消耗 111 × 6 = 666 积分。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [LTX 2.5 Pro API 参考](/zh/api-reference/endpoint/submit-ltx-2-5-pro)。

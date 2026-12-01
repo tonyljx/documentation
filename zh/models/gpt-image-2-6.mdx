@@ -1,0 +1,67 @@
+---
+title: "GPT Image 2.6"
+description: "使用 OpenAI GPT Image 2.6 以 1K、2K 或 4K 生成或编辑一张图片，支持质量与格式控制"
+icon: "image"
+---
+
+## GPT Image 2.6
+
+GPT Image 2.6 是 OpenAI 旗舰图像生成与编辑模型。文生图时省略 `image_urls`；多图合成或精细编辑时最多传入 16 张参考图。
+
+可通过 `version` 选择 `flare`（默认，适合快速日常生成）或 `sunburst`（适合复杂约束与精细编辑），并支持可选 `quality` 与 `output_format` 控制。两个版本按相同分辨率档位计费。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–20,000 个字符 |
+| `version` | 否 | `flare`（默认）或 `sunburst` |
+| `image_urls` | 否 | 最多 16 个 HTTP(S) URL 或 base64 `data:image/...` URI |
+| `aspect_ratio` | 否 | `auto`（默认）、`1:1`、`16:9`、`9:16`、`4:3`、`3:4`、`3:2`、`2:3`、`5:4`、`4:5`、`21:9` |
+| `resolution` | 否 | `1K`（默认）、`2K`、`4K`（不区分大小写） |
+| `quality` | 否 | `auto`、`low`、`medium`、`high`、`xhigh`、`max` |
+| `output_format` | 否 | `png`、`jpeg`、`webp` |
+
+```json
+{
+  "prompt": "哑光钛金属头戴式耳机商业主视觉海报，配有利落几何字体排版",
+  "version": "sunburst",
+  "aspect_ratio": "4:5",
+  "resolution": "2K",
+  "quality": "high",
+  "output_format": "png"
+}
+```
+
+提交到 `POST /api/v1/task/submit/gpt-image-2.6`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 47
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 分辨率 | 每张积分 |
+| --- | --- |
+| 1K | 14 |
+| 2K | 47 |
+| 4K | 62 |
+
+<Note>
+  每个请求生成一张图片。`version`、`quality`、`aspect_ratio`、`output_format` 与参考图不影响价格。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [GPT Image 2.6 API 参考](/zh/api-reference/endpoint/submit-gpt-image-2-6)。

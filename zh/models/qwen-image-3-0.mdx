@@ -1,0 +1,62 @@
+---
+title: "Qwen Image 3.0"
+description: "使用阿里巴巴千问 Qwen Image 3.0 以 1K 或 2K 生成或编辑中英双语排版图像"
+icon: "image"
+---
+
+## Qwen Image 3.0
+
+Qwen Image 3.0（`qwen-image-3.0`）是阿里巴巴通义千问第三代多模态图像模型，具备出色的中英文排版渲染、海报构图还原与最多 5 张参考图的融合编辑能力。
+
+`1K` 与 `2K` 统一按每张 **30 积分**计费。如需更高密度的复杂文字排版与写实质感，请使用 [Qwen Image 3.0 Pro](/zh/models/qwen-image-3-0-pro)。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–4,000 个字符 |
+| `image_urls` | 否 | 最多 5 个 HTTP(S) URL 或 base64 `data:image/...` URI |
+| `aspect_ratio` | 否 | `1:1`（默认）、`4:3`、`3:4`、`16:9`、`9:16`、`3:2`、`2:3` |
+| `resolution` | 否 | `1K`（默认）或 `2K`（不区分大小写） |
+| `negative_prompt` | 否 | 最多 1,000 个字符 |
+| `prompt_extend` | 否 | `true` 或 `false` |
+
+```json
+{
+  "prompt": "米白色肌理纸上的现代设计展海报，醒目主标题“匠心未来 FUTURE CRAFT 2026”",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "prompt_extend": true
+}
+```
+
+提交到 `POST /api/v1/task/submit/qwen-image-3.0`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 30
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 分辨率 | 每张积分 |
+| --- | --- |
+| 1K / 2K | 30 |
+
+<Note>
+  每个请求生成一张图片。`1K` 与 `2K` 同为 30 积分，参考图不收附加费。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Qwen Image 3.0 API 参考](/zh/api-reference/endpoint/submit-qwen-image-3-0)。

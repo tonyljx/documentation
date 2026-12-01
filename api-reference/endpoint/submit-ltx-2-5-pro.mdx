@@ -1,0 +1,25 @@
+---
+title: "Submit LTX 2.5 Pro task"
+description: "POST an LTX 2.5 Pro text-to-video or image-to-video task with native audio"
+openapi: "POST /api/v1/task/submit/ltx-2.5-pro"
+---
+
+## Submit task
+
+`prompt` is required (1–5,000 characters). Omit `image_url` for text-to-video, or pass a public HTTP(S) `image_url` for image-to-video. `resolution` supports `720p` or `1080p` (default), `duration` supports `6` (default), `8`, or `10` seconds, and `fps` supports `24` (default), `25`, `48`, or `50`.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/ltx-2.5-pro \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "A cellist drawing the bow across strings in a sunlit loft studio",
+    "aspect_ratio": "16:9",
+    "resolution": "1080p",
+    "duration": 6,
+    "fps": 24
+  }'
+```
+
+The gateway bills per second (native audio included): 720p = 111, 1080p = 157 credits. Read `/pricing` for the current amount.

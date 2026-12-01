@@ -1,0 +1,25 @@
+---
+title: "提交 Seedream 5.5 任务"
+description: "POST 字节跳动 Seedream 5.5 图像生成或多参考图编辑任务"
+openapi: "POST /api/v1/task/submit/seedream-5.5"
+---
+
+## 提交任务
+
+`prompt`（5–5,000 个字符）必填。文生图时省略 `image_urls`；多图编辑时最多传入 10 个公网 HTTP(S) 参考图 URL。`resolution` 可选 `1K`、`1.5K`、`2K`（默认）或 `3K`；`background: "transparent"` 需搭配 `output_format: "png"`。每个被接受的请求生成一张图片。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/seedream-5.5 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "手持发光灯笼的 3D 珐琅质感吉祥物贴纸，带有清晰模切边缘",
+    "aspect_ratio": "1:1",
+    "resolution": "2K",
+    "output_format": "png",
+    "background": "transparent"
+  }'
+```
+
+网关按 `resolution` 每张计费（1K/1.5K = 28、2K = 49、3K = 110 积分），且 `image_urls` 中每张参考图加收 12 积分。具体积分以 `/pricing` 为准。 完整参数说明请查看 [Seedream 5.5 模型指南](/zh/models/seedream-5-5)。

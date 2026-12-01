@@ -1,0 +1,65 @@
+---
+title: "Seedream 5.5"
+description: "使用字节跳动 Seedream 5.5 生成或编辑最高 3K 图像，支持透明背景输出与多参考图融合"
+icon: "image"
+---
+
+## Seedream 5.5
+
+Seedream 5.5（`seedream-5.5`）是字节跳动 Seed 团队新一代旗舰图像生成与多参考图编辑模型，原生支持透明背景控制（`background`: `auto`、`transparent`、`opaque`）、最多 10 张参考图及最高 `3K` 分辨率。
+
+请注意两项参数校验规则：显式传入 `aspect_ratio: "auto"` 仅在带参考图且分辨率为 `1K`/`1.5K`/`2K` 时有效（无参考图或 `resolution` 为 `3K` 时会被拒绝）；`background: "transparent"` 必须搭配 `output_format: "png"`。每传入 1 张参考图加收 **+12 积分**。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 5–5,000 个字符的文本 |
+| `image_urls` | 否 | 最多 10 个公网 HTTP(S) 图片 URL（每张参考图加收 +12 积分） |
+| `aspect_ratio` | 否 | 文生图或 `3K` 默认 `1:1`，`1K`/`1.5K`/`2K` 图生图默认 `auto`。可选：`auto`、`1:1`、`4:3`、`3:4`、`16:9`、`9:16`、`2:3`、`3:2`、`21:9`（无参考图或 `3K` 时禁止显式传 `auto`） |
+| `resolution` | 否 | `1K`、`1.5K`、`2K`（默认）、`3K`（不区分大小写） |
+| `output_format` | 否 | `png`（默认）或 `jpeg` |
+| `background` | 否 | `auto`（默认）、`transparent`（需搭配 `png`）、`opaque` |
+
+```json
+{
+  "prompt": "手持发光灯笼的 3D 珐琅质感吉祥物贴纸，带有清晰模切边缘",
+  "aspect_ratio": "1:1",
+  "resolution": "2K",
+  "output_format": "png",
+  "background": "transparent"
+}
+```
+
+提交到 `POST /api/v1/task/submit/seedream-5.5`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 49
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 分辨率 | 基础每张积分 | 参考图附加费 |
+| --- | --- | --- |
+| 1K / 1.5K | 28 | 每张 `image_urls` +12 积分 |
+| 2K | 49 | 每张 `image_urls` +12 积分 |
+| 3K | 110 | 每张 `image_urls` +12 积分 |
+
+<Note>
+  总积分 = 基础分辨率积分 + `12 × image_urls.length`（例如 `2K` 搭配 2 张参考图为 49 + 24 = 73 积分）。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Seedream 5.5 API 参考](/zh/api-reference/endpoint/submit-seedream-5-5)。

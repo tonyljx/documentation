@@ -1,0 +1,24 @@
+---
+title: "提交 Qwen Image 3.0 任务"
+description: "POST 阿里巴巴 Qwen Image 3.0 图像生成或编辑任务"
+openapi: "POST /api/v1/task/submit/qwen-image-3.0"
+---
+
+## 提交任务
+
+`prompt` 必填。文生图时省略 `image_urls`；图生图编辑时最多传入 5 个 HTTP(S) URL 或 base64 data URI。`resolution` 可选 `1K`（默认）或 `2K`。每个被接受的请求生成一张图片。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/qwen-image-3.0 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "米白色肌理纸上的现代设计展海报，醒目主标题“匠心未来 FUTURE CRAFT 2026”",
+    "aspect_ratio": "3:4",
+    "resolution": "2K",
+    "prompt_extend": true
+  }'
+```
+
+网关对 `1K` 与 `2K` 统一按每张 30 积分计费，参考图不影响价格。具体积分以 `/pricing` 为准。 完整参数说明请查看 [Qwen Image 3.0 模型指南](/zh/models/qwen-image-3-0)。

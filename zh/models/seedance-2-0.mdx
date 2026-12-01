@@ -1,0 +1,80 @@
+---
+title: "Seedance 2.0"
+description: "使用 Seedance 2.0 从文本、首尾帧或多图与音频参考生成 4–15 秒、最高 4K 的有声视频"
+icon: "video"
+---
+
+## Seedance 2.0
+
+Seedance 2.0 是字节跳动的全功能多模态视频生成模型。`seedance-2.0` 支持文生视频、首尾帧过渡，以及多图与参考音频引导的视频生成，输出 480p、720p、1080p 或 4K，时长 4–15 秒，默认生成同步音轨。
+
+- **文生视频**：省略 `first_frame_image`、`last_frame_image` 与 `reference_image_urls`。
+- **首尾帧控制**：传 `first_frame_image`，可搭配 `last_frame_image`。
+- **多参考生成**：在 `reference_image_urls` 中传入 1–9 个公网 HTTP(S) 图片 URL（与 `first_frame_image` 互斥），并可搭配最多 3 个 `reference_audio_urls`。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，3–20,000 个字符 |
+| `first_frame_image` | 否 | 首帧公网 HTTP(S) URL；与 `reference_image_urls` 互斥 |
+| `last_frame_image` | 否 | 尾帧公网 HTTP(S) URL；依赖 `first_frame_image` |
+| `reference_image_urls` | 否 | 0–9 个公网 HTTP(S) 参考图 URL；与 `first_frame_image` 互斥 |
+| `reference_audio_urls` | 否 | 0–3 个公网 HTTP(S) 参考音频 URL |
+| `aspect_ratio` | 否 | `16:9`（默认）、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`、`adaptive` |
+| `resolution` | 否 | `480p`、`720p`（默认）、`1080p`、`4k` |
+| `duration` | 否 | `4`–`15` 的整数秒，默认 `5` |
+| `generate_audio` | 否 | `true`（默认）或 `false`，不影响每秒积分 |
+
+每个请求生成一个视频；不提供自动时长（`-1`）或参考视频输入。
+
+```json
+{
+  "prompt": "黄昏海边烛光石质露台上演奏的小提琴手，富有表现力的弧形运镜",
+  "reference_image_urls": [
+    "https://example.com/violinist.jpg",
+    "https://example.com/terrace.jpg"
+  ],
+  "reference_audio_urls": [
+    "https://example.com/violin-phrase.mp3"
+  ],
+  "aspect_ratio": "16:9",
+  "resolution": "720p",
+  "duration": 5,
+  "generate_audio": true
+}
+```
+
+提交到 `POST /api/v1/task/submit/seedance-2.0`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "3f92c1e0-8a45-4d19-9b24-6e10d5a8c215",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/seedance-2-0.mp4"],
+    "error": "",
+    "credits_deducted": 1580
+  },
+  "request_id": "b408e7a2-1c63-4f50-8d91-2a73c9e0b616"
+}
+```
+
+### 计费
+
+Seedance 2.0 按秒计费，单价由 `resolution` 决定；参考素材与 `generate_audio` 不影响价格。
+
+| 分辨率 | 积分/秒 |
+| --- | --- |
+| 480p | 147 |
+| 720p | 316 |
+| 1080p | 785 |
+| 4k | 1,600 |
+
+<Note>
+  示例：默认 5 秒 720p 视频消耗 316 × 5 = 1,580 积分。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Seedance 2.0 API 参考](/zh/api-reference/endpoint/submit-seedance-2-0)。

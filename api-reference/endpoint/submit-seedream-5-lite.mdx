@@ -1,0 +1,24 @@
+---
+title: "Submit Seedream 5.0 Lite task"
+description: "POST a ByteDance Seedream 5.0 Lite 2K/3K/4K image task"
+openapi: "POST /api/v1/task/submit/seedream-5-lite"
+---
+
+## Submit task
+
+`prompt` (4–2,995 characters) is required. Omit `image_urls` for generation, or provide up to 14 public HTTP(S) image URLs for editing. `resolution` accepts `2K` (default), `3K`, or `4K`. Each accepted request produces one image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/seedream-5-lite \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Minimalist skincare bottle on travertine stone with botanical shadows",
+    "aspect_ratio": "4:3",
+    "resolution": "4K",
+    "output_format": "png"
+  }'
+```
+
+The gateway charges a flat 44 credits per image across `2K`, `3K`, and `4K`, with no surcharge for reference images. Read `/pricing` for the current amount. See the [Seedream 5.0 Lite model guide](/models/seedream-5-lite) for full parameter details.

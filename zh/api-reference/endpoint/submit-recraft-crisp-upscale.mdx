@@ -1,0 +1,21 @@
+---
+title: "提交 Recraft Crisp Upscale 任务"
+description: "POST Recraft Crisp Upscale 图像清晰放大任务"
+openapi: "POST /api/v1/task/submit/recraft-crisp-upscale"
+---
+
+## 提交任务
+
+`image_url`（公网 HTTP(S) URL）必填。该端点为免提示词工具，不接受 `prompt`。每个被接受的请求输出一张清晰放大图片。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/recraft-crisp-upscale \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "image_url": "https://example.com/product-draft.png"
+  }'
+```
+
+网关按每次请求固定 4 积分计费。具体积分以 `/pricing` 为准。 完整参数说明请查看 [Recraft Crisp Upscale 模型指南](/zh/models/recraft-crisp-upscale)。

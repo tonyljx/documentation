@@ -1,0 +1,72 @@
+---
+title: "Ideogram Character"
+description: "Generate, remix, or mask-edit consistent character scenes from a portrait reference with Ideogram Character"
+icon: "image"
+---
+
+## Ideogram Character
+
+Ideogram Character preserves facial identity and character traits from a single portrait reference (`reference_image_urls`) across new scenes, outfits, and styles (`AUTO`, `REALISTIC`, or `FICTION`).
+
+Like [Ideogram V3](/models/ideogram-v3), you can generate from scratch (omit `image_url`), remix a composition (`image_url` + optional `strength`), or edit a masked region (`image_url` + `mask_url`, without `strength`).
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–5,000 characters |
+| `reference_image_urls` | Yes | Array containing **exactly 1** public HTTP(S) portrait reference URL |
+| `rendering_speed` | No | `TURBO`, `BALANCED` (default), `QUALITY` (case-insensitive) |
+| `style` | No | `AUTO` (default), `REALISTIC`, `FICTION` (case-insensitive) |
+| `image_size` | No | `square`, `square_hd` (default), `portrait_4_3`, `portrait_16_9`, `landscape_4_3`, `landscape_16_9` |
+| `image_url` | No | Public HTTP(S) base scene URL for character remix or masked edit |
+| `mask_url` | No | Public HTTP(S) mask URL; requires `image_url` and forbids `strength` |
+| `strength` | No | Float `0.01`–`1.0` for remix; requires `image_url` and forbids `mask_url` |
+| `expand_prompt` | No | `true` or `false` |
+| `negative_prompt` | No | At most 5,000 characters |
+| `seed` | No | Non-negative integer (`>= 0`) |
+
+```json
+{
+  "prompt": "The character wearing a navy trench coat walking through a rainy Tokyo street at night",
+  "reference_image_urls": [
+    "https://example.com/character-portrait.jpg"
+  ],
+  "rendering_speed": "BALANCED",
+  "style": "REALISTIC",
+  "image_size": "landscape_16_9"
+}
+```
+
+Submit to `POST /api/v1/task/submit/ideogram-character`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 139
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Rendering speed | Credits per image |
+| --- | --- |
+| Turbo (`TURBO`) | 93 |
+| Balanced (`BALANCED`) | 139 |
+| Quality (`QUALITY`) | 185 |
+
+<Note>
+  Each request produces one image. `style`, `image_size`, and optional remix/mask inputs do not change the price. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Ideogram Character API reference](/api-reference/endpoint/submit-ideogram-character) for the machine-readable Schema.

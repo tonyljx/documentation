@@ -1,0 +1,24 @@
+---
+title: "Submit HappyHorse 1.1 task"
+description: "POST a HappyHorse 1.1 text-to-video, image-to-video, or reference-to-video task"
+openapi: "POST /api/v1/task/submit/happyhorse-1.1"
+---
+
+## Submit task
+
+`prompt` is required. Optionally pass `image_url` for single-image animation or `reference_image_urls` (1–9 URLs) for multi-reference video. `resolution` is `720p` (default) or `1080p`; `duration` is `3`–`15` seconds (default `5`).
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/happyhorse-1.1 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Lantern-lit boats gliding along a quiet canal at dusk, cinematic tracking shot",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "duration": 5
+  }'
+```
+
+The gateway bills per second: 720p = 174, 1080p = 224 credits. Read `/pricing` for the current amount.

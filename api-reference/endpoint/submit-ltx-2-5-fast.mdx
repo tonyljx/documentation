@@ -1,0 +1,25 @@
+---
+title: "Submit LTX 2.5 Fast task"
+description: "POST an LTX 2.5 Fast text-to-video, image-to-video, or audio-to-video task"
+openapi: "POST /api/v1/task/submit/ltx-2.5-fast"
+---
+
+## Submit task
+
+`prompt` is required. Pass `image_url` for image-to-video, or `audio_url` (with optional `image_url`) for audio-to-video. `resolution` supports `720p`, `1080p` (default), or `1440p`; `duration` supports even values from `6` (default) to `20` seconds (`6`/`8`/`10` at `1440p` or `48`/`50` fps).
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/ltx-2.5-fast \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Raindrops rippling across neon-reflected asphalt in slow motion",
+    "aspect_ratio": "16:9",
+    "resolution": "1080p",
+    "duration": 6,
+    "fps": 24
+  }'
+```
+
+The gateway bills per second: 720p = 84, 1080p = 120, 1440p = 176 credits. Read `/pricing` for the current amount.

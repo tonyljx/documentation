@@ -1,0 +1,27 @@
+---
+title: "Submit Ideogram Character task"
+description: "POST an Ideogram Character consistent-character generation, remix, or edit task"
+openapi: "POST /api/v1/task/submit/ideogram-character"
+---
+
+## Submit task
+
+`prompt` and `reference_image_urls` (exactly 1 public HTTP(S) portrait URL) are required. Optionally supply `image_url` (and `strength` or `mask_url`) for remix or masked editing. Each accepted request produces one image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/ideogram-character \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "The character wearing a navy trench coat walking through a rainy Tokyo street at night",
+    "reference_image_urls": [
+      "https://example.com/character-portrait.jpg"
+    ],
+    "rendering_speed": "BALANCED",
+    "style": "REALISTIC",
+    "image_size": "landscape_16_9"
+  }'
+```
+
+The gateway charges per image by `rendering_speed`: TURBO = 93, BALANCED = 139, QUALITY = 185 credits. Read `/pricing` for the current amount. See the [Ideogram Character model guide](/models/ideogram-character) for full parameter details.

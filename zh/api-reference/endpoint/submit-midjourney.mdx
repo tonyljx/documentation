@@ -1,0 +1,26 @@
+---
+title: "提交 Midjourney 任务"
+description: "POST Midjourney 图像生成任务"
+openapi: "POST /api/v1/task/submit/midjourney"
+---
+
+## 提交任务
+
+`prompt` 必填。可通过 `speed`（`relax`、默认 `fast`，或 V7 及更早版本可用的 `turbo`）与 `version`（默认 `8.2`，含 `niji-8`/`niji-7`/`niji-6`）控制生成。每个被接受的请求返回最多 4 张结果图。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/midjourney \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "红枫与晨雾环绕的现代庭院亭阁建筑摄影，柔和晨光",
+    "speed": "fast",
+    "version": "8.2",
+    "aspect_ratio": "16:9",
+    "stylize": 250,
+    "raw": true
+  }'
+```
+
+网关按 `speed` 每次请求计费：Relax = 70、Fast = 85、Turbo = 154 积分。具体积分以 `/pricing` 为准。 完整参数说明请查看 [Midjourney 模型指南](/zh/models/midjourney)。

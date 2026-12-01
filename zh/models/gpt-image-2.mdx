@@ -1,12 +1,12 @@
 ---
 title: "GPT Image 2"
-description: "使用 GPT Image 2 生成或编辑一张图片"
+description: "使用 GPT Image 2 以 1K、2K 或 4K 生成或编辑一张图片"
 icon: "image"
 ---
 
 ## GPT Image 2
 
-GPT Image 2 使用同一个 model key 处理图片生成和编辑。文生图时省略 `image_urls`；图片编辑时最多传入 10 张公网 HTTP(S) 图片。
+GPT Image 2 是 OpenAI 的图像生成与编辑模型。同一个 model key 同时支持两种模式：文生图时省略 `image_urls`；图片编辑时最多传入 10 张公网 HTTP(S) 图片。
 
 ### 请求参数
 
@@ -14,23 +14,49 @@ GPT Image 2 使用同一个 model key 处理图片生成和编辑。文生图时
 | --- | --- | --- |
 | `prompt` | 是 | 非空 UTF-8 文本，网关最多 32,000 bytes |
 | `image_urls` | 否 | 1–10 个公网 HTTP(S) 图片 URL |
-| `size` | 否 | `auto`、`1024x1024`、`1536x1024`、`1024x1536` |
+| `resolution` | 否 | `1K`（默认）、`2K`、`4K`（不区分大小写） |
+| `aspect_ratio` | 否 | `auto`（默认）、`1:1`、`16:9`、`9:16`、`4:3`、`3:4`、`3:2`、`2:3`、`5:4`、`4:5`、`21:9` |
+| `size` | 否 | 兼容 1K 像素预设：`auto`、`1024x1024`、`1536x1024`、`1024x1536`。非 `auto` 的 `size` 不能与 `2K`/`4K` 或冲突的 `aspect_ratio` 同时传入 |
 | `quality` | 否 | `auto`、`low`、`medium`、`high` |
 | `output_format` | 否 | `png`、`jpeg`、`webp` |
 
 ```json
 {
   "prompt": "橙色机械键盘的电影感产品摄影",
-  "size": "1536x1024",
+  "aspect_ratio": "3:2",
+  "resolution": "2K",
   "quality": "high",
   "output_format": "png"
 }
 ```
 
-提交到 `POST /api/v1/task/submit/gpt-image-2`。保存响应中的 `data.task_id`，再通过 `/api/v1/task/status` 查询。
+提交到 `POST /api/v1/task/submit/gpt-image-2`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/images/2026/12/01/result.png"],
+    "error": "",
+    "credits_deducted": 24
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 分辨率 | 每次请求积分 |
+| --- | --- |
+| 1K | 9 |
+| 2K | 24 |
+| 4K | 34 |
 
 <Note>
-  每个请求生成一张图片。当前网关价格不受可选参数影响，但仍应以 `/pricing` 返回值为当前事实依据。
+  每个请求生成一张图片。`quality`、`aspect_ratio`、`output_format` 与输入图片数量不影响价格。仍应以 `/pricing` 返回值为当前事实依据。
 </Note>
 
 机器可读 Schema 请查看 [GPT Image 2 API 参考](/zh/api-reference/endpoint/submit-gpt-image-2)。

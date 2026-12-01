@@ -1,0 +1,24 @@
+---
+title: "Submit Qwen Image 3.0 task"
+description: "POST an Alibaba Qwen Image 3.0 generation or editing task"
+openapi: "POST /api/v1/task/submit/qwen-image-3.0"
+---
+
+## Submit task
+
+`prompt` is required. Omit `image_urls` for generation, or provide up to 5 HTTP(S) URLs or base64 data URIs for editing. `resolution` accepts `1K` (default) or `2K`. Each accepted request produces one image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/qwen-image-3.0 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Modern exhibition poster with bold title \"FUTURE CRAFT 2026\" on textured off-white paper",
+    "aspect_ratio": "3:4",
+    "resolution": "2K",
+    "prompt_extend": true
+  }'
+```
+
+The gateway charges a flat 30 credits per image for both `1K` and `2K`. Reference images do not change the price. Read `/pricing` for the current amount. See the [Qwen Image 3.0 model guide](/models/qwen-image-3-0) for full parameter details.

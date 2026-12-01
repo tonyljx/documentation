@@ -1,0 +1,64 @@
+---
+title: "Imagen 4"
+description: "使用 Google Imagen 4 的 Fast、Standard 或 Ultra 档位生成写实与高准确度文字渲染图像"
+icon: "image"
+---
+
+## Imagen 4
+
+Imagen 4 是 Google 面向清晰文字排版、自然光影与细腻材质打造的文生图模型系列。同一个 model key（`imagen-4`）通过 `variant` 提供三个质量档位：`fast`、`standard`（默认）与 `ultra`。
+
+每个被接受的请求根据文本生成一张图片。Imagen 4 不接受参考图输入；如需图生图编辑，请使用 [Nano Banana 2.1](/zh/models/nano-banana-2-1)。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–5,000 个字符 |
+| `variant` | 否 | `fast`、`standard`（默认）、`ultra` |
+| `aspect_ratio` | 否 | `1:1`（默认）、`16:9`、`9:16`、`3:4`、`4:3`、`auto` |
+| `negative_prompt` | 否 | 最多 5,000 个字符 |
+| `seed` | 否 | 非负整数（`>= 0`） |
+
+```json
+{
+  "prompt": "带有拉丝不锈钢清晰铭牌的手工意式咖啡机微距商业摄影",
+  "variant": "standard",
+  "aspect_ratio": "16:9",
+  "negative_prompt": "文字模糊，低对比度",
+  "seed": 42
+}
+```
+
+提交到 `POST /api/v1/task/submit/imagen-4`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 62
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 档位 (`variant`) | 每张积分 |
+| --- | --- |
+| Fast (`fast`) | 31 |
+| Standard (`standard`) | 62 |
+| Ultra (`ultra`) | 93 |
+
+<Note>
+  每个请求生成一张图片。`aspect_ratio`、`negative_prompt` 与 `seed` 不影响价格。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Imagen 4 API 参考](/zh/api-reference/endpoint/submit-imagen-4)。

@@ -1,0 +1,23 @@
+---
+title: "提交 Kling v4 Flash 任务"
+description: "POST Kling v4 Flash 720p 文生、首帧或参考图视频任务"
+openapi: "POST /api/v1/task/submit/kling-v4-flash"
+---
+
+## 提交任务
+
+`prompt` 必填（1–8,000 个字符）。文生视频省略图片参数（不可传 `auto` 比例），或传 `first_frame_image`，或传 1–10 个 `reference_image_urls`。输出固定 720p，`duration` 为 3–20 秒（默认 5）。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/kling-v4-flash \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "温暖夕阳下海浪轻拍木栈桥桩",
+    "aspect_ratio": "16:9",
+    "duration": 5
+  }'
+```
+
+网关按 720p 每秒 132 积分计费。具体积分以 `/pricing` 为准。

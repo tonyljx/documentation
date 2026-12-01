@@ -1,0 +1,25 @@
+---
+title: "提交 PixVerse V6 Max 任务"
+description: "POST PixVerse V6 Max 文生视频或单图图生视频任务"
+openapi: "POST /api/v1/task/submit/pixverse-v6-max"
+---
+
+## 提交任务
+
+`prompt` 必填（文生视频最多 5,000 个字符，图生视频最多 2,048 个字符）。文生视频省略 `image_urls`；图生视频传 1 个公网 HTTP(S) 图片 URL，且不可传 `aspect_ratio`（否则返回 HTTP 422）。省略 `type` 时会自动推断。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/pixverse-v6-max \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "镜头缓慢推进，秋叶在庭院中旋转飘落",
+    "image_urls": ["https://example.com/courtyard.jpg"],
+    "resolution": "720p",
+    "duration": 5,
+    "generate_audio": true
+  }'
+```
+
+网关按秒计费，单价由分辨率和音频决定：360p = 42 / 62、540p = 62 / 76、720p = 76 / 104、1080p = 151 / 191 积分/秒（无声 / 有声）。具体积分以 `/pricing` 为准。

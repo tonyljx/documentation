@@ -1,0 +1,63 @@
+---
+title: "Qwen Image 3.0 Pro"
+description: "Generate or edit flagship bilingual designs and photorealistic images with Alibaba Qwen Image 3.0 Pro"
+icon: "image"
+---
+
+## Qwen Image 3.0 Pro
+
+Qwen Image 3.0 Pro (`qwen-image-3.0-pro`) is the flagship variant of [Qwen Image 3.0](/models/qwen-image-3-0), tuned for dense bilingual layouts, packaging mockups, infographics, and fine-grained studio editing.
+
+It accepts the exact same request schema as `qwen-image-3.0` (up to 5 HTTP(S) or data URI reference images) and bills by output `resolution` (`1K` or `2K`).
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–4,000 characters |
+| `image_urls` | No | Up to 5 HTTP(S) URLs or base64 `data:image/...` URIs |
+| `aspect_ratio` | No | `1:1` (default), `4:3`, `3:4`, `16:9`, `9:16`, `3:2`, `2:3` |
+| `resolution` | No | `1K` (default) or `2K` (case-insensitive) |
+| `negative_prompt` | No | At most 1,000 characters |
+| `prompt_extend` | No | `true` or `false` |
+
+```json
+{
+  "prompt": "Artisanal matcha tin packaging mockup with bilingual ingredient label on bamboo mat",
+  "aspect_ratio": "4:3",
+  "resolution": "2K",
+  "negative_prompt": "misspelled text, warped label"
+}
+```
+
+Submit to `POST /api/v1/task/submit/qwen-image-3.0-pro`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 88
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Resolution | Credits per image |
+| --- | --- |
+| 1K | 44 |
+| 2K | 88 |
+
+<Note>
+  Each request produces one image. `aspect_ratio`, `prompt_extend`, and reference images do not change the price. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Qwen Image 3.0 Pro API reference](/api-reference/endpoint/submit-qwen-image-3-0-pro) for the machine-readable Schema.

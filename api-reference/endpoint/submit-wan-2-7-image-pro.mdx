@@ -1,0 +1,24 @@
+---
+title: "Submit Wan 2.7 Image Pro task"
+description: "POST an Alibaba Wan 2.7 Image Pro generation or editing task"
+openapi: "POST /api/v1/task/submit/wan-2.7-image-pro"
+---
+
+## Submit task
+
+`prompt` is required. Omit `image_urls` for generation (supports `1K`, `2K` default, and `4K`), or provide up to 9 public HTTP(S) image URLs for editing at `1K` or `2K` (`4K` is rejected with `image_urls`). Each accepted request produces one image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/wan-2.7-image-pro \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Aerial photograph of terraced tea hills in morning mist with golden sunbeams",
+    "aspect_ratio": "16:9",
+    "resolution": "4K",
+    "thinking_mode": true
+  }'
+```
+
+The gateway charges a flat 84 credits per image across `1K`, `2K`, and `4K`. Reference images do not change the price. Read `/pricing` for the current amount. See the [Wan 2.7 Image Pro model guide](/models/wan-2-7-image-pro) for full parameter details.

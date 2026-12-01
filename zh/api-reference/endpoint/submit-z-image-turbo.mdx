@@ -1,0 +1,22 @@
+---
+title: "提交 Z-Image Turbo 任务"
+description: "POST 阿里巴巴 Z-Image Turbo 极速文生图任务"
+openapi: "POST /api/v1/task/submit/z-image-turbo"
+---
+
+## 提交任务
+
+`prompt`（1–1,000 个字符）必填，`aspect_ratio` 可选 `1:1`（默认）、`4:3`、`3:4`、`16:9` 或 `9:16`。每个被接受的请求生成一张图片。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/z-image-turbo \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "日落时分海边灯塔的极简水彩明信片插画",
+    "aspect_ratio": "16:9"
+  }'
+```
+
+网关按每张固定 6 积分计费。具体积分以 `/pricing` 为准。 完整参数说明请查看 [Z-Image Turbo 模型指南](/zh/models/z-image-turbo)。

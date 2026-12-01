@@ -1,0 +1,24 @@
+---
+title: "Submit MiniMax H3 task"
+description: "POST a MiniMax H3 text-to-video or first/last-frame video task"
+openapi: "POST /api/v1/task/submit/minimax-h3"
+---
+
+## Submit task
+
+`prompt` is required (1–5,000 characters). Omit frame fields for text-to-video, or pass `first_frame_image` (and optional `last_frame_image`) for image-to-video. `resolution` is `768p` (default) or `2k`, and `duration` is 4–15 seconds (default 6).
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/minimax-h3 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Ocean waves rolling over volcanic black sand at sunrise",
+    "aspect_ratio": "16:9",
+    "resolution": "768p",
+    "duration": 6
+  }'
+```
+
+The gateway charges per second (stereo audio included): 768p = 62, 2k = 100 credits. Read `/pricing` for the current amount.

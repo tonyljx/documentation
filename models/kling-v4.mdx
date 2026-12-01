@@ -1,0 +1,72 @@
+---
+title: "Kling v4"
+description: "Generate 3-30 second Kling v4 videos in SDR or HDR up to 4K from text, multi-keyframes, or up to 10 reference images"
+icon: "video"
+---
+
+## Kling v4
+
+Kling v4 is Kuaishou's flagship Kling VIDEO 4.0 model. Use `kling-v4` for 3 to 30 second videos up to 4K in SDR or HDR, supporting text-to-video, multi-keyframe sequences (`first_frame_image`, up to 8 `keyframe_urls`, and `last_frame_image`), or multi-reference composition (`reference_image_urls`).
+
+- **Text-to-video**: omit frame fields and `reference_image_urls`.
+- **Keyframe-to-video**: pass `first_frame_image`, with optional intermediate `keyframe_urls` (up to 8) and optional `last_frame_image`. When `first_frame_image` is set, omit `aspect_ratio` or pass `"auto"` — non-`auto` values return HTTP 422.
+- **Reference-to-video**: pass 1–10 public HTTP(S) URLs in `reference_image_urls` (mutually exclusive with `first_frame_image`, `keyframe_urls`, and `last_frame_image`).
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–8,000 characters |
+| `first_frame_image` | No | Public HTTP(S) URL for the start frame. Mutually exclusive with `reference_image_urls` |
+| `keyframe_urls` | No | 0–8 public HTTP(S) intermediate keyframe URLs; requires `first_frame_image` |
+| `last_frame_image` | No | Public HTTP(S) URL for the end frame; requires `first_frame_image` |
+| `reference_image_urls` | No | 0–10 public HTTP(S) reference image URLs. Mutually exclusive with `first_frame_image`, `keyframe_urls`, and `last_frame_image` |
+| `aspect_ratio` | No | `16:9` (default), `9:16`, `1:1`, `21:9`, `4:3`, `3:4`, `auto`. Omit or use `auto` when `first_frame_image` is set |
+| `resolution` | No | `720p` (default), `1080p`, `4k` |
+| `dynamic_range` | No | `sdr` (default) or `hdr`. `hdr` requires `1080p` or `4k` (`720p` + `hdr` is rejected) |
+| `duration` | No | Integer seconds from `3` to `30`, default `5` |
+
+Each request produces one video. For lower-latency 720p generation, use [Kling v4 Flash](/models/kling-v4-flash).
+
+```json
+{
+  "prompt": "A race car exiting a rain-soaked pit lane into floodlit stadium corners, sparks trailing across wet tarmac",
+  "aspect_ratio": "21:9",
+  "resolution": "1080p",
+  "dynamic_range": "hdr",
+  "duration": 5
+}
+```
+
+Submit to `POST /api/v1/task/submit/kling-v4`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "2d60f4a8-9b31-4e72-8c05-1a84d3b2e923",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/kling-v4.mp4"],
+    "error": "",
+    "credits_deducted": 1965
+  },
+  "request_id": "7f32a1c9-5d04-4b88-9a17-4c91e6f0d024"
+}
+```
+
+### Pricing
+
+Kling v4 is billed per second by `resolution` and `dynamic_range`. Frame and reference images do not change the price.
+
+| Resolution | `sdr` (credits/s) | `hdr` (credits/s) |
+| --- | --- | --- |
+| 720p | 220 | Not supported |
+| 1080p | 327 | 393 |
+| 4k | 762 | 870 |
+
+<Note>
+  Example: the default 5-second 720p SDR video costs 220 × 5 = 1,100 credits; a 5-second 1080p HDR video costs 393 × 5 = 1,965 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Kling v4 API reference](/api-reference/endpoint/submit-kling-v4) for the machine-readable Schema.

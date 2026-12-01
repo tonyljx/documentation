@@ -1,0 +1,70 @@
+---
+title: "Ideogram V3"
+description: "Generate, remix, or mask-edit typography-rich designs and realistic images with Ideogram V3"
+icon: "image"
+---
+
+## Ideogram V3
+
+Ideogram V3 excels at graphic design, posters, logos, and realistic photography with accurate embedded text. One model key (`ideogram-v3`) supports three workflows:
+
+- **Text-to-image**: omit `image_url` and `mask_url`.
+- **Image remix**: provide `image_url` (and optional `strength`) without `mask_url`.
+- **Masked edit**: provide both `image_url` and `mask_url` (do not set `strength`).
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–5,000 characters |
+| `rendering_speed` | No | `TURBO`, `BALANCED` (default), `QUALITY` (case-insensitive) |
+| `style` | No | `AUTO` (default), `GENERAL`, `REALISTIC`, `DESIGN` (case-insensitive) |
+| `image_size` | No | `square`, `square_hd` (default), `portrait_4_3`, `portrait_16_9`, `landscape_4_3`, `landscape_16_9` |
+| `image_url` | No | Public HTTP(S) image URL for remix or masked editing |
+| `mask_url` | No | Public HTTP(S) mask URL; requires `image_url` and forbids `strength` |
+| `strength` | No | Float `0.01`–`1.0` for remix; requires `image_url` and forbids `mask_url` |
+| `expand_prompt` | No | `true` or `false` |
+| `negative_prompt` | No | At most 5,000 characters |
+| `seed` | No | Non-negative integer (`>= 0`) |
+
+```json
+{
+  "prompt": "Vintage letterpress poster reading \"AUTUMN JAZZ NIGHT\" with warm brass trumpet illustration",
+  "rendering_speed": "BALANCED",
+  "style": "DESIGN",
+  "image_size": "portrait_4_3"
+}
+```
+
+Submit to `POST /api/v1/task/submit/ideogram-v3`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 54
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Rendering speed | Credits per image |
+| --- | --- |
+| Turbo (`TURBO`) | 27 |
+| Balanced (`BALANCED`) | 54 |
+| Quality (`QUALITY`) | 77 |
+
+<Note>
+  Each request produces one image. `style`, `image_size`, remix, and masked editing do not change the price. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Ideogram V3 API reference](/api-reference/endpoint/submit-ideogram-v3) for the machine-readable Schema.

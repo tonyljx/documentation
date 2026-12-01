@@ -1,0 +1,64 @@
+---
+title: "Imagen 4"
+description: "Generate photorealistic and text-accurate images with Google Imagen 4 in Fast, Standard, or Ultra variants"
+icon: "image"
+---
+
+## Imagen 4
+
+Imagen 4 is Google's text-to-image model family built for crisp typography, natural lighting, and detailed textures. One model key (`imagen-4`) exposes all three quality tiers via `variant`: `fast`, `standard` (default), and `ultra`.
+
+Each accepted request produces one image from text. Imagen 4 does not accept reference images; use [Nano Banana 2.1](/models/nano-banana-2-1) when you need image-to-image editing.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–5,000 characters |
+| `variant` | No | `fast`, `standard` (default), `ultra` |
+| `aspect_ratio` | No | `1:1` (default), `16:9`, `9:16`, `3:4`, `4:3`, `auto` |
+| `negative_prompt` | No | At most 5,000 characters |
+| `seed` | No | Non-negative integer (`>= 0`) |
+
+```json
+{
+  "prompt": "Editorial macro photograph of an artisanal espresso machine with clean brushed steel lettering",
+  "variant": "standard",
+  "aspect_ratio": "16:9",
+  "negative_prompt": "blurry text, low contrast",
+  "seed": 42
+}
+```
+
+Submit to `POST /api/v1/task/submit/imagen-4`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 62
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Variant | Credits per image |
+| --- | --- |
+| Fast (`fast`) | 31 |
+| Standard (`standard`) | 62 |
+| Ultra (`ultra`) | 93 |
+
+<Note>
+  Each request produces one image. `aspect_ratio`, `negative_prompt`, and `seed` do not change the price. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Imagen 4 API reference](/api-reference/endpoint/submit-imagen-4) for the machine-readable Schema.

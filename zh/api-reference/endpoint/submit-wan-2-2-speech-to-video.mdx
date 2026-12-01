@@ -1,0 +1,25 @@
+---
+title: "提交 Wan 2.2 Speech-to-Video 任务"
+description: "POST Wan 2.2 Speech-to-Video 人像语音口型驱动视频任务"
+openapi: "POST /api/v1/task/submit/wan-2.2-speech-to-video"
+---
+
+## 提交任务
+
+`prompt`、`image_url` 与 `audio_url` 均为必填。`resolution` 支持 `480p`（默认）、`580p` 或 `720p`；`duration` 支持 `3`–`7` 秒整数（默认 `5`）。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/wan-2.2-speech-to-video \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "柔和演播室灯光下，主讲人自然望向镜头讲述",
+    "image_url": "https://example.com/speaker.jpg",
+    "audio_url": "https://example.com/speech.mp3",
+    "resolution": "480p",
+    "duration": 5
+  }'
+```
+
+网关按秒计费：480p = 93、580p = 139、720p = 185 积分/秒。实时费率以 `/pricing` 为准。

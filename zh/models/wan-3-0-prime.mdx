@@ -1,0 +1,60 @@
+---
+title: "Wan 3.0 Prime"
+description: "使用旗舰级 Wan 3.0 Prime 生成高运动保真、多主体一致的 2–30 秒有声视频"
+icon: "video"
+---
+
+## Wan 3.0 Prime
+
+Wan 3.0 Prime 是阿里巴巴 Wan 3.0 系列的旗舰增强档位，与 [Wan 3.0](/zh/models/wan-3-0) 采用完全一致的请求参数契约，在复杂物理运动、多主体一致性与光影细节表现上提供更高上限，支持 2–30 秒视频生成。
+
+- **文生视频**：仅提供 `prompt`，不传图片输入。
+- **首帧 / 首尾帧**：设置 `first_frame_image`，可按需补充 `last_frame_image`。
+- **多参考生成**：在 `reference_image_urls` 中传 1–10 个 URL（与 `first_frame_image` 互斥），并可在 `reference_audio_urls` 中传最多 5 段音频。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，最多 20,000 个字符 |
+| `first_frame_image` | 否 | 首帧公网 HTTP(S) URL；与 `reference_image_urls` 互斥 |
+| `last_frame_image` | 否 | 尾帧公网 HTTP(S) URL；需同时提供 `first_frame_image` |
+| `reference_image_urls` | 否 | 1–10 个参考图公网 HTTP(S) URL；与 `first_frame_image` 互斥 |
+| `reference_audio_urls` | 否 | 1–5 个参考音频公网 HTTP(S) URL |
+| `aspect_ratio` | 否 | `adaptive`（默认）、`16:9`、`9:16`、`1:1`、`4:3`、`3:4` |
+| `resolution` | 否 | `480p`、`720p`（默认）或 `1080p` |
+| `duration` | 否 | `2`–`30` 的整数秒，默认 `5` |
+| `generate_audio` | 否 | `true`（默认）或 `false`，不影响价格 |
+| `seed` | 否 | `0`–`2147483647` 的整数 |
+
+每次请求生成一段视频。不开放参考视频输入与自动时长（`-1`）。
+
+```json
+{
+  "prompt": "近地轨道中两名宇航员组装模块化太阳能翼板，阳光在头盔面罩上折射出高光",
+  "reference_image_urls": [
+    "https://example.com/suit-design.jpg",
+    "https://example.com/station-module.jpg"
+  ],
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "duration": 8,
+  "generate_audio": true
+}
+```
+
+提交至 `POST /api/v1/task/submit/wan-3.0-prime`。保存返回的 `data.task_id`，并通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+### 计费
+
+| 分辨率 | 积分/秒 |
+| --- | --- |
+| 480p | 97 |
+| 720p | 194 |
+| 1080p | 388 |
+
+<Note>
+  示例：5 秒 1080p 视频消耗 388 × 5 = 1,940 积分，音频开关与参考素材不额外收费。实时费率以 `/pricing` 为准。
+</Note>
+
+机器可读 Schema 请查看 [Wan 3.0 Prime API 参考](/zh/api-reference/endpoint/submit-wan-3-0-prime)。

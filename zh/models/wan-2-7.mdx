@@ -1,0 +1,59 @@
+---
+title: "Wan 2.7"
+description: "使用 Wan 2.7 从文本、首尾帧或最多 5 张参考图（可选音频引导）生成 2–15 秒 720p/1080p 视频"
+icon: "video"
+---
+
+## Wan 2.7
+
+Wan 2.7 属于阿里巴巴通义万相视频系列。`wan-2.7` 统一支持 720p 与 1080p 下的文生视频、首尾帧图生视频以及多主体参考生视频，并支持可选音频引导，参考图与音频输入均不额外加收积分。
+
+- **文生视频**：提供 `prompt`（可搭配 `audio_url`），不传图片输入。
+- **首尾帧图生视频**：传入 `first_frame_image`（可搭配 `last_frame_image` 与驱动 `audio_url`），支持 2–15 秒。
+- **参考生视频**：在 `reference_image_urls` 中传入 1–5 张参考图（可搭配 `first_frame_image` 与音色 `audio_url`），支持 2–10 秒主体一致性生成。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，最多 5,000 个字符 |
+| `first_frame_image` | 否 | 首帧公网 HTTP(S) URL |
+| `last_frame_image` | 否 | 尾帧公网 HTTP(S) URL；需同时提供 `first_frame_image`，且不可与 `reference_image_urls` 同时使用 |
+| `reference_image_urls` | 否 | 1–5 个参考图公网 HTTP(S) URL |
+| `audio_url` | 否 | 用于音频驱动或音色参考的公网 HTTP(S) 音频 URL |
+| `aspect_ratio` | 否 | `16:9`（默认）、`9:16`、`1:1`、`4:3`、`3:4` |
+| `resolution` | 否 | `720p`（默认）或 `1080p` |
+| `duration` | 否 | `2`–`15` 的整数秒，默认 `5`；传入 `reference_image_urls` 时上限为 `10` 秒 |
+| `negative_prompt` | 否 | 最多 500 个字符 |
+| `prompt_extend` | 否 | `true` 或 `false`（智能提示词改写） |
+| `seed` | 否 | 大于等于 `0` 的整数 |
+
+每次请求生成一段视频。
+
+```json
+{
+  "prompt": "温馨木质厨房里主厨正在摆盘手工拉面，暖色吊灯下热气升腾",
+  "reference_image_urls": [
+    "https://example.com/chef-character.jpg",
+    "https://example.com/ramen-bowl.jpg"
+  ],
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "duration": 6
+}
+```
+
+提交至 `POST /api/v1/task/submit/wan-2.7`。保存返回的 `data.task_id`，并通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+### 计费
+
+| 分辨率 | 积分/秒 |
+| --- | --- |
+| 720p | 124 |
+| 1080p | 185 |
+
+<Note>
+  示例：5 秒 720p 视频消耗 124 × 5 = 620 积分。实时费率以 `/pricing` 为准。
+</Note>
+
+机器可读 Schema 请查看 [Wan 2.7 API 参考](/zh/api-reference/endpoint/submit-wan-2-7)。

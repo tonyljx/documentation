@@ -1,0 +1,24 @@
+---
+title: "Submit Hunyuan Image 3.5 task"
+description: "POST a Tencent Hunyuan Image 3.5 generation or editing task"
+openapi: "POST /api/v1/task/submit/hunyuan-image-3.5"
+---
+
+## Submit task
+
+`prompt` is required. Omit `image_urls` for generation, or provide up to 5 HTTP(S) URLs or base64 data URIs for editing. `resolution` accepts `1K` (default), `2K`, or `4K`. Each accepted request produces one image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/hunyuan-image-3.5 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Porcelain tea set on a carved walnut table beside a rainy window, soft natural light",
+    "aspect_ratio": "3:2",
+    "resolution": "2K",
+    "negative_prompt": "overexposed, watermark"
+  }'
+```
+
+The gateway charges per image by `resolution`: 1K = 30, 2K = 30, 4K = 40 credits. Reference images do not change the price. Read `/pricing` for the current amount. See the [Hunyuan Image 3.5 model guide](/models/hunyuan-image-3-5) for full parameter details.

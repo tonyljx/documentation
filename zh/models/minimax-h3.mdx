@@ -1,0 +1,66 @@
+---
+title: "MiniMax H3"
+description: "使用 MiniMax H3 从文本或首尾帧生成 4–15 秒、768p 或 2K 立体声视频"
+icon: "video"
+---
+
+## MiniMax H3
+
+MiniMax H3 是 MiniMax 的旗舰视频生成模型，原生内置立体声音频。`minimax-h3` 支持文生视频与首尾帧图生视频，输出 768p 或 2K、时长 4–15 秒。
+
+- **文生视频**：省略 `first_frame_image` 与 `last_frame_image`，通过 `aspect_ratio` 控制画幅。
+- **图生视频**：传 `first_frame_image`，可搭配 `last_frame_image` 控制尾帧，输出画幅跟随输入图片。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–5,000 个字符 |
+| `first_frame_image` | 否 | 首帧公网 HTTP(S) URL |
+| `last_frame_image` | 否 | 尾帧公网 HTTP(S) URL；依赖 `first_frame_image` |
+| `aspect_ratio` | 否 | `16:9`（默认）、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`；适用于文生视频 |
+| `resolution` | 否 | `768p`（默认）或 `2k`（不区分大小写） |
+| `duration` | 否 | `4`–`15` 的整数秒，默认 `6` |
+
+每个请求生成一个包含立体声音轨的视频，音频不额外收费。
+
+```json
+{
+  "prompt": "暮色中一列特快列车驶过白雪覆盖的高山高架桥，车厢窗户亮着温暖灯光",
+  "aspect_ratio": "21:9",
+  "resolution": "768p",
+  "duration": 6
+}
+```
+
+提交到 `POST /api/v1/task/submit/minimax-h3`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "9f20e4a1-6d38-4b11-8e52-71c39a0d4f03",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/minimax-h3.mp4"],
+    "error": "",
+    "credits_deducted": 372
+  },
+  "request_id": "1d84c9b0-32a7-4e60-9b18-50f72e1a8c04"
+}
+```
+
+### 计费
+
+MiniMax H3 按秒计费，单价由分辨率决定，包含立体声音频。
+
+| 分辨率 | 积分/秒 |
+| --- | --- |
+| 768p | 62 |
+| 2k | 100 |
+
+<Note>
+  示例：默认 6 秒 768p 视频消耗 62 × 6 = 372 积分；6 秒 2K 视频消耗 100 × 6 = 600 积分。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [MiniMax H3 API 参考](/zh/api-reference/endpoint/submit-minimax-h3)。

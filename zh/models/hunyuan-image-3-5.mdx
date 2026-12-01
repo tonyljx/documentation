@@ -1,0 +1,64 @@
+---
+title: "Hunyuan Image 3.5"
+description: "使用腾讯混元 Hunyuan Image 3.5 以 1K、2K 或 4K 生成或编辑一张图片"
+icon: "image"
+---
+
+## Hunyuan Image 3.5
+
+Hunyuan Image 3.5 是腾讯混元推出的中英双语多模态图像生成与编辑模型，擅长中式与现代商业美学、海报设计及人像摄影。文生图时省略 `image_urls`；图生图编辑时最多传入 5 张参考图。
+
+`2K` 分辨率与 `1K` 同价（均为 30 积分），日常出图可直接选用 `2K` 获得更清晰细节。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–4,000 个字符 |
+| `image_urls` | 否 | 最多 5 个 HTTP(S) URL 或 base64 `data:image/...` URI |
+| `aspect_ratio` | 否 | `auto`（默认）、`1:1`、`2:3`、`3:2`、`3:4`、`4:3`、`4:5`、`5:4`、`9:16`、`16:9`、`21:9` |
+| `resolution` | 否 | `1K`（默认）、`2K`、`4K`（不区分大小写） |
+| `negative_prompt` | 否 | 最多 2,000 个字符 |
+| `seed` | 否 | 非负整数（`>= 0`） |
+
+```json
+{
+  "prompt": "雨窗旁雕花胡桃木茶桌上的青白瓷茶具，柔和自然光",
+  "aspect_ratio": "3:2",
+  "resolution": "2K",
+  "negative_prompt": "过曝，水印"
+}
+```
+
+提交到 `POST /api/v1/task/submit/hunyuan-image-3.5`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 30
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 分辨率 | 每张积分 |
+| --- | --- |
+| 1K | 30 |
+| 2K | 30 |
+| 4K | 40 |
+
+<Note>
+  每个请求生成一张图片。`1K` 与 `2K` 价格相同（30 积分），参考图不额外加收费用。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Hunyuan Image 3.5 API 参考](/zh/api-reference/endpoint/submit-hunyuan-image-3-5)。

@@ -1,0 +1,24 @@
+---
+title: "Submit Kling Video O1 task"
+description: "POST a Kling Video O1 text, first/last-frame, or multi-reference video task"
+openapi: "POST /api/v1/task/submit/kling-video-o1"
+---
+
+## Submit task
+
+`prompt` is required (1–2,500 characters). Optionally pass `first_frame_image` (and `last_frame_image`) or 1–7 `reference_image_urls`. `resolution` supports `720p` (default) or `1080p`, and `duration` supports `5` (default) or `10` seconds.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/kling-video-o1 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "A artisan potter shaping wet clay on a spinning wheel in soft studio light",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "duration": 5
+  }'
+```
+
+The gateway charges per second: 720p = 130, 1080p = 173 credits. Read `/pricing` for the current amount.

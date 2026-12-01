@@ -1,0 +1,72 @@
+---
+title: "Gemini Omni 1.2 Flash"
+description: "使用 Gemini Omni 1.2 Flash 从文本、首尾帧或最多 6 张参考图生成 3–15 秒、360p–4K 视频"
+icon: "video"
+---
+
+## Gemini Omni 1.2 Flash
+
+Gemini Omni 1.2 Flash 是 Google 的多模态视频生成模型。`gemini-omni-1.2-flash` 支持文生视频、首帧/首尾帧过渡与多参考图视频生成，输出 360p、720p、1080p 或 4K，按秒计费。
+
+- **文生视频**：省略 `first_frame_image`、`last_frame_image` 和 `image_urls`。
+- **首尾帧控制**：传 `first_frame_image`，可搭配 `last_frame_image`（传入 `last_frame_image` 时 `duration` 最大为 `10` 秒）。
+- **参考图生视频**：在 `image_urls` 中传入 1–6 个公网 HTTP(S) URL（与 `first_frame_image` / `last_frame_image` 互斥）。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–20,000 个字符 |
+| `first_frame_image` | 否 | 首帧公网 HTTP(S) URL；与 `image_urls` 互斥 |
+| `last_frame_image` | 否 | 尾帧公网 HTTP(S) URL；依赖 `first_frame_image`，且与 `image_urls` 互斥 |
+| `image_urls` | 否 | 0–6 个公网 HTTP(S) 参考图 URL；与 `first_frame_image` / `last_frame_image` 互斥 |
+| `aspect_ratio` | 否 | `16:9`（默认）、`9:16`、`auto` |
+| `resolution` | 否 | `360p`、`720p`（默认）、`1080p`、`4k` |
+| `duration` | 否 | `3`–`15` 的整数秒（默认 `5`）；传入 `last_frame_image` 时最大为 `10` |
+
+每个请求生成一个视频。
+
+```json
+{
+  "prompt": "从薄雾笼罩的黎明港口平滑过渡到阳光明媚的正午海面，轻浪起伏",
+  "first_frame_image": "https://example.com/harbor-dawn.jpg",
+  "last_frame_image": "https://example.com/harbor-noon.jpg",
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "duration": 6
+}
+```
+
+提交到 `POST /api/v1/task/submit/gemini-omni-1.2-flash`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "3e81c290-9a44-41d5-8c71-0b52e9a1f302",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/gemini-omni-1-2-flash.mp4"],
+    "error": "",
+    "credits_deducted": 462
+  },
+  "request_id": "a401e8b2-13f7-4c99-9d04-72b81f5c6e11"
+}
+```
+
+### 计费
+
+Gemini Omni 1.2 Flash 按秒计费，单价由分辨率决定；输入帧与参考图不另收费。
+
+| 分辨率 | 积分/秒 |
+| --- | --- |
+| 360p | 31 |
+| 720p | 70 |
+| 1080p | 77 |
+| 4k | 170 |
+
+<Note>
+  示例：默认 5 秒 720p 视频消耗 70 × 5 = 350 积分；6 秒 1080p 视频消耗 77 × 6 = 462 积分。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Gemini Omni 1.2 Flash API 参考](/zh/api-reference/endpoint/submit-gemini-omni-1-2-flash)。

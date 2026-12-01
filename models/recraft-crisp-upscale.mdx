@@ -1,0 +1,54 @@
+---
+title: "Recraft Crisp Upscale"
+description: "Sharpen edges and upscale images cleanly with Recraft Crisp Upscale"
+icon: "image"
+---
+
+## Recraft Crisp Upscale
+
+Recraft Crisp Upscale is a promptless image upscaler by Recraft tuned for sharp edges, clean typography, e-commerce product shots, and print-ready graphics without hallucinating extra objects.
+
+Do not send a `prompt` field; pass only `image_url`. Each accepted request returns one upscaled image.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `image_url` | Yes | Public HTTP(S) source image URL (`prompt` is not accepted) |
+
+```json
+{
+  "image_url": "https://example.com/product-draft.png"
+}
+```
+
+Submit to `POST /api/v1/task/submit/recraft-crisp-upscale`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 4
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Operation | Credits per request |
+| --- | --- |
+| Standard | 4 |
+
+<Note>
+  Each request upscales one image at a flat 4 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Recraft Crisp Upscale API reference](/api-reference/endpoint/submit-recraft-crisp-upscale) for the machine-readable Schema.

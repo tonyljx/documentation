@@ -1,0 +1,24 @@
+---
+title: "Submit Gemini Omni 1.2 Flash task"
+description: "POST a Gemini Omni 1.2 Flash text, first/last-frame, or reference video task"
+openapi: "POST /api/v1/task/submit/gemini-omni-1.2-flash"
+---
+
+## Submit task
+
+`prompt` is required (1–20,000 characters). Omit image fields for text-to-video, pass `first_frame_image` (with optional `last_frame_image`, max `duration` 10s), or pass 1–6 public HTTP(S) `image_urls` for reference-to-video. `resolution` supports `360p`, `720p` (default), `1080p`, or `4k`.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/gemini-omni-1.2-flash \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Aerial tracking shot over terraced rice fields at sunrise",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "duration": 5
+  }'
+```
+
+The gateway charges per second: 360p = 31, 720p = 70, 1080p = 77, 4k = 170 credits. Read `/pricing` for the current amount.

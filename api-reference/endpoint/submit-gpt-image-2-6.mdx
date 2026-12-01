@@ -1,0 +1,26 @@
+---
+title: "Submit GPT Image 2.6 task"
+description: "POST a GPT Image 2.6 generation or multi-reference editing task"
+openapi: "POST /api/v1/task/submit/gpt-image-2.6"
+---
+
+## Submit task
+
+`prompt` is required. Omit `image_urls` for generation, or provide up to 16 HTTP(S) URLs or base64 data URIs for editing. `version` accepts `flare` (default) or `sunburst`; `resolution` accepts `1K` (default), `2K`, or `4K`. Each accepted request produces one image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/gpt-image-2.6 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Studio hero poster of matte titanium headphones with crisp geometric typography",
+    "version": "sunburst",
+    "aspect_ratio": "4:5",
+    "resolution": "2K",
+    "quality": "high",
+    "output_format": "png"
+  }'
+```
+
+The gateway charges per image by `resolution`: 1K = 14, 2K = 47, 4K = 62 credits. `version`, `quality`, `aspect_ratio`, `output_format`, and reference images do not change the price. Read `/pricing` for the current amount. See the [GPT Image 2.6 model guide](/models/gpt-image-2-6) for full parameter details.

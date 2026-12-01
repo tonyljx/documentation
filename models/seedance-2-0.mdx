@@ -1,0 +1,80 @@
+---
+title: "Seedance 2.0"
+description: "Generate 4-15 second Seedance 2.0 videos with audio from text, first/last frames, or multi-image and audio references up to 4K"
+icon: "video"
+---
+
+## Seedance 2.0
+
+Seedance 2.0 is ByteDance's full-featured multimodal video generation model. Use `seedance-2.0` for text-to-video, first/last-frame transitions, or multi-reference image and audio conditioning from 4 to 15 seconds across 480p, 720p, 1080p, and 4K, with synchronized audio enabled by default.
+
+- **Text-to-video**: omit `first_frame_image`, `last_frame_image`, and `reference_image_urls`.
+- **First / last frame**: pass `first_frame_image`, with optional `last_frame_image`.
+- **Reference-to-video**: pass 1–9 public HTTP(S) URLs in `reference_image_urls` (mutually exclusive with `first_frame_image`), plus optional `reference_audio_urls` (up to 3 audio clips).
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 3–20,000 characters |
+| `first_frame_image` | No | Public HTTP(S) URL for the start frame. Mutually exclusive with `reference_image_urls` |
+| `last_frame_image` | No | Public HTTP(S) URL for the end frame; requires `first_frame_image` |
+| `reference_image_urls` | No | 0–9 public HTTP(S) reference image URLs. Mutually exclusive with `first_frame_image` |
+| `reference_audio_urls` | No | 0–3 public HTTP(S) reference audio URLs |
+| `aspect_ratio` | No | `16:9` (default), `9:16`, `1:1`, `4:3`, `3:4`, `21:9`, `adaptive` |
+| `resolution` | No | `480p`, `720p` (default), `1080p`, `4k` |
+| `duration` | No | Integer seconds from `4` to `15`, default `5` |
+| `generate_audio` | No | `true` (default) or `false`. Does not change per-second credits |
+
+Each request produces one video. Auto-duration (`-1`) and reference video inputs are not offered.
+
+```json
+{
+  "prompt": "A violinist performing on a candlelit stone terrace overlooking the sea at dusk, expressive camera arc",
+  "reference_image_urls": [
+    "https://example.com/violinist.jpg",
+    "https://example.com/terrace.jpg"
+  ],
+  "reference_audio_urls": [
+    "https://example.com/violin-phrase.mp3"
+  ],
+  "aspect_ratio": "16:9",
+  "resolution": "720p",
+  "duration": 5,
+  "generate_audio": true
+}
+```
+
+Submit to `POST /api/v1/task/submit/seedance-2.0`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "3f92c1e0-8a45-4d19-9b24-6e10d5a8c215",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/seedance-2-0.mp4"],
+    "error": "",
+    "credits_deducted": 1580
+  },
+  "request_id": "b408e7a2-1c63-4f50-8d91-2a73c9e0b616"
+}
+```
+
+### Pricing
+
+Seedance 2.0 is billed per second by `resolution`. Reference media and `generate_audio` do not change the price.
+
+| Resolution | Credits per second |
+| --- | --- |
+| 480p | 147 |
+| 720p | 316 |
+| 1080p | 785 |
+| 4k | 1,600 |
+
+<Note>
+  Example: the default 5-second 720p video costs 316 × 5 = 1,580 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Seedance 2.0 API reference](/api-reference/endpoint/submit-seedance-2-0) for the machine-readable Schema.

@@ -1,0 +1,66 @@
+---
+title: "FLUX.3"
+description: "使用 Black Forest Labs FLUX.3 生成或编辑 768sq 至 4K 分辨率图像，支持可选 grounding"
+icon: "image"
+---
+
+## FLUX.3
+
+FLUX.3（`flux-3-image`）是 Black Forest Labs 新一代旗舰图像模型，支持可选事实增强 `grounding`、16 种画幅比例预设，以及从 `768sq` 到 `4k`（默认 `1k`）的五档分辨率。
+
+文生图时省略 `image_urls`；多图引导或编辑时最多传入 8 张公网 HTTP(S) 参考图且无参考图附加费。如需更快、更低成本的草稿迭代，请查看 [FLUX.3 Klein](/zh/models/flux-3-klein)。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–5,000 个字符 |
+| `image_urls` | 否 | 最多 8 个公网 HTTP(S) 图片 URL |
+| `aspect_ratio` | 否 | `auto`（默认）、`1:1`、`16:9`、`9:16`、`4:3`、`3:4`、`3:2`、`2:3`、`4:5`、`5:4`、`7:5`、`5:7`、`2:1`、`1:2`、`21:9`、`9:21` |
+| `resolution` | 否 | `768sq`、`1k`（默认）、`1.5k`、`2k`、`4k`（不区分大小写） |
+| `grounding` | 否 | `true` 或 `false` |
+| `safety_tolerance` | 否 | 整数 `0`–`5` |
+
+```json
+{
+  "prompt": "黄昏时悬挑于北欧峡湾之上的玻璃图书馆建筑摄影",
+  "aspect_ratio": "21:9",
+  "resolution": "2k",
+  "grounding": true
+}
+```
+
+提交到 `POST /api/v1/task/submit/flux-3-image`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 124
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 分辨率 | 每张积分 |
+| --- | --- |
+| 768sq | 51 |
+| 1K (`1k`) | 60 |
+| 1.5K (`1.5k`) | 87 |
+| 2K (`2k`) | 124 |
+| 4K (`4k`) | 748 |
+
+<Note>
+  每个请求生成一张图片。参考图与 `grounding` 不影响价格；`4k` 为超高分辨率精修档（748 积分）。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [FLUX.3 API 参考](/zh/api-reference/endpoint/submit-flux-3-image)。

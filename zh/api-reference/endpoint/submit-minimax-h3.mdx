@@ -1,0 +1,24 @@
+---
+title: "提交 MiniMax H3 任务"
+description: "POST MiniMax H3 文生视频或首尾帧图生视频任务"
+openapi: "POST /api/v1/task/submit/minimax-h3"
+---
+
+## 提交任务
+
+`prompt` 必填（1–5,000 个字符）。文生视频省略帧参数；图生视频传 `first_frame_image`（可选 `last_frame_image`）。`resolution` 为 `768p`（默认）或 `2k`，`duration` 为 4–15 秒（默认 6）。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/minimax-h3 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "日出时分，海浪漫过火山黑沙滩",
+    "aspect_ratio": "16:9",
+    "resolution": "768p",
+    "duration": 6
+  }'
+```
+
+网关按秒计费（含立体声音频）：768p = 62、2k = 100 积分/秒。具体积分以 `/pricing` 为准。

@@ -1,0 +1,25 @@
+---
+title: "Submit Wan 2.2 Speech-to-Video task"
+description: "POST a Wan 2.2 Speech-to-Video portrait and speech lip-sync video task"
+openapi: "POST /api/v1/task/submit/wan-2.2-speech-to-video"
+---
+
+## Submit task
+
+`prompt`, `image_url`, and `audio_url` are required. `resolution` supports `480p` (default), `580p`, or `720p`, and `duration` supports integer seconds from `3` to `7` (default `5`).
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/wan-2.2-speech-to-video \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Warm studio lighting, speaker addressing the camera naturally",
+    "image_url": "https://example.com/speaker.jpg",
+    "audio_url": "https://example.com/speech.mp3",
+    "resolution": "480p",
+    "duration": 5
+  }'
+```
+
+The gateway bills per second: 480p = 93, 580p = 139, 720p = 185 credits. Read `/pricing` for the current amount.

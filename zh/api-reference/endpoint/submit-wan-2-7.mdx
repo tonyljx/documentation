@@ -1,0 +1,24 @@
+---
+title: "提交 Wan 2.7 任务"
+description: "POST Wan 2.7 文生视频、首尾帧或参考生视频任务"
+openapi: "POST /api/v1/task/submit/wan-2.7"
+---
+
+## 提交任务
+
+`prompt` 必填。可按需传 `first_frame_image`（及 `last_frame_image`）走首尾帧模式，或传 `reference_image_urls`（1–5 张，时长 `2`–`10` 秒）走参考生视频模式，并可搭配 `audio_url`。`resolution` 为 `720p`（默认）或 `1080p`；`duration` 为 `2`–`15` 秒（默认 `5`）。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/wan-2.7 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "金色秋叶轻轻飘落在青石庭院池塘水面",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "duration": 5
+  }'
+```
+
+网关按秒计费：720p = 124、1080p = 185 积分/秒。实时费率以 `/pricing` 为准。

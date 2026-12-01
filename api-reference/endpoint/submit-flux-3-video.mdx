@@ -1,0 +1,24 @@
+---
+title: "Submit FLUX.3 Video task"
+description: "POST a FLUX.3 Video text-to-video or multi-keyframe video task"
+openapi: "POST /api/v1/task/submit/flux-3-video"
+---
+
+## Submit task
+
+`prompt` is required (1–5,000 characters). Optionally pass up to 10 public HTTP(S) keyframe `image_urls`. `resolution` supports `draft` (720p), `hd` (720p, default), or `fhd` (1080p), and `duration` is 5–20 seconds (default 5).
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/flux-3-video \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "A brass mechanical Orrery rotating smoothly on an oak desk under warm lamp light",
+    "aspect_ratio": "16:9",
+    "resolution": "hd",
+    "duration": 5
+  }'
+```
+
+The gateway charges per second: `draft` = 93, `hd` = 231, `fhd` = 370 credits. Read `/pricing` for the current amount.

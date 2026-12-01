@@ -1,0 +1,25 @@
+---
+title: "提交 Vidu Q3 Pro 任务"
+description: "POST Vidu Q3 Pro 文生视频或首尾帧图生视频任务"
+openapi: "POST /api/v1/task/submit/vidu-q3-pro"
+---
+
+## 提交任务
+
+`prompt` 必填。文生视频省略 `image_urls`；首帧或首尾帧过渡传 1–2 个公网 HTTP(S) URL（此时须省略 `aspect_ratio`）。`resolution` 为 `540p`、`720p`（默认）或 `1080p`；`duration` 为 `1`–`16` 秒（默认 `5`）。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/vidu-q3-pro \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "阳光穿过高耸红杉树冠洒在覆满苔藓的林间小径上",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "duration": 5,
+    "generate_audio": true
+  }'
+```
+
+网关按秒计费：540p = 108、720p = 231、1080p = 247 积分/秒。实时费率以 `/pricing` 为准。

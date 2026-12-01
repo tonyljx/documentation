@@ -1,0 +1,72 @@
+---
+title: "PixVerse V6 Max"
+description: "使用 PixVerse V6 Max 从文本或单张图片生成 1–15 秒、360p–1080p 视频，支持可选音频"
+icon: "video"
+---
+
+## PixVerse V6 Max
+
+PixVerse V6 Max 是 PixVerse 的高画质视频生成模型。`pixverse-v6-max` 支持文生视频与单图图生视频，输出 360p、540p、720p 或 1080p，时长 1–15 秒，并可选择生成同步音频。
+
+- **文生视频**：省略 `image_urls`（`prompt` 最多 5,000 个字符），通过 `aspect_ratio` 控制画幅。
+- **图生视频**：在 `image_urls` 中传入 1 个公网 HTTP(S) 图片 URL（`prompt` 最多 2,048 个字符）。输出画幅跟随输入图片，因此**不要传 `aspect_ratio`**——与 `image_urls` 同时传入会返回 HTTP 422。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本：`text-to-video` 为 1–5,000 个字符，`image-to-video` 为 1–2,048 个字符 |
+| `type` | 否 | `text-to-video` 或 `image-to-video`；省略时根据 `image_urls` 自动推断 |
+| `image_urls` | `image-to-video` 必填 | `text-to-video` 不传；`image-to-video` 恰好传 1 个公网 HTTP(S) 图片 URL |
+| `aspect_ratio` | 否 | `16:9`（默认）、`9:16`、`4:3`、`3:4`、`1:1`、`2:3`、`3:2`、`21:9`；仅文生视频支持，传 `image_urls` 时不可传 |
+| `resolution` | 否 | `360p`、`540p`（默认）、`720p`、`1080p` |
+| `duration` | 否 | `1`–`15` 的整数秒，默认 `5` |
+| `generate_audio` | 否 | `false`（默认）或 `true` |
+| `seed` | 否 | `0`–`2147483647` |
+
+每个请求生成一个视频。
+
+```json
+{
+  "prompt": "黄昏雨后的东京十字路口，霓虹倒影闪烁，镜头平稳推进",
+  "type": "text-to-video",
+  "aspect_ratio": "16:9",
+  "resolution": "720p",
+  "duration": 5,
+  "generate_audio": true
+}
+```
+
+提交到 `POST /api/v1/task/submit/pixverse-v6-max`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "8a12d4b0-5c19-48a2-9e01-3b7f92c4d110",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/pixverse-v6-max.mp4"],
+    "error": "",
+    "credits_deducted": 520
+  },
+  "request_id": "f19b3c42-71a0-4d88-b52e-60a91c8e3401"
+}
+```
+
+### 计费
+
+PixVerse V6 Max 按秒计费，单价由分辨率和是否生成音频决定。
+
+| 分辨率 | 无声（积分/秒） | 有声（积分/秒） |
+| --- | --- | --- |
+| 360p | 42 | 62 |
+| 540p | 62 | 76 |
+| 720p | 76 | 104 |
+| 1080p | 151 | 191 |
+
+<Note>
+  示例：5 秒无声 540p 视频消耗 62 × 5 = 310 积分；5 秒有声 720p 视频消耗 104 × 5 = 520 积分。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [PixVerse V6 Max API 参考](/zh/api-reference/endpoint/submit-pixverse-v6-max)。

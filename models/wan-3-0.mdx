@@ -1,0 +1,57 @@
+---
+title: "Wan 3.0"
+description: "Generate 2-30 second Wan 3.0 multimodal videos with audio from text, first/last frames, or reference images and audio"
+icon: "video"
+---
+
+## Wan 3.0
+
+Wan 3.0 is Alibaba's multimodal video generation model supporting long-form clips from 2 to 30 seconds at 480p, 720p, or 1080p. `wan-3.0` supports text-to-video, first/last-frame transitions, and multi-reference generation with up to 10 reference images and 5 reference audio clips at no extra reference fee.
+
+- **Text-to-video**: provide `prompt` without image inputs.
+- **First / last frame**: set `first_frame_image` and optionally `last_frame_image`.
+- **Multi-reference**: pass 1–10 URLs in `reference_image_urls` (mutually exclusive with `first_frame_image`). Optionally add up to 5 clips in `reference_audio_urls`.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, at most 20,000 characters |
+| `first_frame_image` | No | Public HTTP(S) URL for the opening frame. Mutually exclusive with `reference_image_urls` |
+| `last_frame_image` | No | Public HTTP(S) URL for the closing frame. Requires `first_frame_image` |
+| `reference_image_urls` | No | 1–10 public HTTP(S) reference image URLs. Mutually exclusive with `first_frame_image` |
+| `reference_audio_urls` | No | 1–5 public HTTP(S) reference audio URLs |
+| `aspect_ratio` | No | `adaptive` (default), `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
+| `resolution` | No | `480p`, `720p` (default), or `1080p` |
+| `duration` | No | Integer seconds from `2` to `30`, default `5` |
+| `generate_audio` | No | `true` (default) or `false`. Does not change the price |
+| `seed` | No | Integer from `0` to `2147483647` |
+
+Each request produces one video. Reference video inputs and automatic (`-1`) duration are not offered so credit reservation stays deterministic.
+
+```json
+{
+  "prompt": "A traveler walks across a misty alpine ridge at sunrise as wind rustles tall grass",
+  "first_frame_image": "https://example.com/ridge-start.jpg",
+  "resolution": "720p",
+  "duration": 10,
+  "aspect_ratio": "16:9",
+  "generate_audio": true
+}
+```
+
+Submit to `POST /api/v1/task/submit/wan-3.0`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+### Pricing
+
+| Resolution | Credits per second |
+| --- | --- |
+| 480p | 65 |
+| 720p | 129 |
+| 1080p | 257 |
+
+<Note>
+  Example: a 10-second 720p video costs 129 × 10 = 1,290 credits, with or without generated audio or reference media. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Wan 3.0 API reference](/api-reference/endpoint/submit-wan-3-0) for the machine-readable Schema.

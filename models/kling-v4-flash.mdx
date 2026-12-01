@@ -1,0 +1,64 @@
+---
+title: "Kling v4 Flash"
+description: "Generate fast 3-20 second 720p Kling v4 Flash videos from text, a start frame, or up to 10 reference images"
+icon: "video"
+---
+
+## Kling v4 Flash
+
+Kling v4 Flash is Kuaishou's high-speed 720p variant of Kling VIDEO 4.0. Use `kling-v4-flash` for rapid 3 to 20 second generations from text, a first frame, or up to 10 reference images.
+
+- **Text-to-video**: omit `first_frame_image` and `reference_image_urls` (`aspect_ratio: "auto"` is rejected on pure text-to-video).
+- **First-frame image-to-video**: pass `first_frame_image` (mutually exclusive with `reference_image_urls`).
+- **Reference-to-video**: pass 1–10 public HTTP(S) URLs in `reference_image_urls` (mutually exclusive with `first_frame_image`).
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–8,000 characters |
+| `first_frame_image` | No | Public HTTP(S) URL for the start frame. Mutually exclusive with `reference_image_urls` |
+| `reference_image_urls` | No | 0–10 public HTTP(S) reference image URLs. Mutually exclusive with `first_frame_image` |
+| `aspect_ratio` | No | `16:9` (default), `9:16`, `1:1`, `21:9`, `4:3`, `3:4`, `auto`. `auto` is rejected on pure text-to-video |
+| `duration` | No | Integer seconds from `3` to `20`, default `5` |
+
+Each request produces one 720p video. For 1080p, 4K, HDR, or multi-keyframe sequences, use [Kling v4](/models/kling-v4).
+
+```json
+{
+  "prompt": "Golden retriever puppy bounding across a sunlit meadow toward the lens, shallow depth of field",
+  "aspect_ratio": "16:9",
+  "duration": 5
+}
+```
+
+Submit to `POST /api/v1/task/submit/kling-v4-flash`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "6c18e3b0-4a92-4f15-8d27-9e50b2c4a125",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/kling-v4-flash.mp4"],
+    "error": "",
+    "credits_deducted": 660
+  },
+  "request_id": "3a74d9e1-8b20-4c63-9f11-2d81e5a0c226"
+}
+```
+
+### Pricing
+
+Kling v4 Flash is billed at a flat per-second rate at 720p. Input images do not change the price.
+
+| Resolution | Credits per second |
+| --- | --- |
+| 720p | 132 |
+
+<Note>
+  Example: the default 5-second 720p video costs 132 × 5 = 660 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Kling v4 Flash API reference](/api-reference/endpoint/submit-kling-v4-flash) for the machine-readable Schema.

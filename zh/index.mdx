@@ -1,24 +1,24 @@
 ---
 title: "欢迎使用 Wizzx AI"
-description: "统一的 AI 图像和视频生成 API - 比官方价格最高节省 33%"
+description: "统一的 AI 图像、视频与音乐生成 API — 覆盖 72 款公开模型"
 ---
 
 ## 为什么选择 Wizzx AI？
 
-通过统一的 API 访问顶级 AI 生成模型，享受显著的成本优势。
+通过统一的异步 API 调用全球主流 AI 图像、视频与音乐模型，透明积分计费，失败任务自动退回积分。
 
 <CardGroup cols={2}>
   <Card title="统一 API" icon="plug">
-    一个 API 密钥，多个模型。无需管理多个账户。
+    一个 API Key 畅享 Google、OpenAI、字节跳动、Black Forest Labs、Midjourney、快手可灵、阿里巴巴、Ideogram、Recraft、MiniMax、xAI、Vidu、Lightricks 等 72 款公开模型。
   </Card>
   <Card title="成本节省" icon="piggy-bank">
-    比官方价格最高节省 33%。
+    比官方价格最高节省 33%，失败任务自动退回预留积分。
   </Card>
   <Card title="简单集成" icon="code">
-    RESTful API，请求/响应格式一致。
+    统一的 RESTful 提交与状态查询接口，支持 `Idempotency-Key` 幂等去重与完整 OpenAPI Schema。
   </Card>
   <Card title="按量付费" icon="credit-card">
-    积分制系统，用多少付多少。
+    透明积分制（`1,000 积分 = 1 USD`），仅对成功任务结算扣费。
   </Card>
 </CardGroup>
 
@@ -37,23 +37,17 @@ description: "统一的 AI 图像和视频生成 API - 比官方价格最高节�
     icon="tag"
     href="/zh/pricing"
   >
-    查看所有公开模型的详细积分档位（`1,000 积分 = $1`）。
+    查看所有公开模型的详细积分档位（`1,000 积分 = 1 USD`）。
   </Card>
 </CardGroup>
 
 ## 图像生成
 
-使用领先的 AI 模型生成高质量图像。
+覆盖 33 款公开图像生成、多参考图编辑、高清放大与去背景工具。
 
 <CardGroup cols={3}>
-  <Card title="Seedream" icon="sparkles" href="/zh/models/seedream">
-    高质量艺术生成。
-  </Card>
-  <Card title="Nano Banana Pro" icon="bolt" href="/zh/models/nano-banana-pro">
-    快速、经济的生成，最高支持 4K。
-  </Card>
-  <Card title="Nano Banana" icon="lemon" href="/zh/models/nano-banana">
-    Google 驱动的智能模式生成。
+  <Card title="Nano Banana 2.1" icon="wand-magic-sparkles" href="/zh/models/nano-banana-2-1">
+    Google 1K/2K/4K 多参考图生成与编辑（最多 14 张），19 积分起。
   </Card>
   <Card title="Nano Banana 2" icon="wand-magic-sparkles" href="/zh/models/nano-banana-2">
     最多 14 张参考图，支持 1K/2K/4K 输出。
@@ -61,33 +55,141 @@ description: "统一的 AI 图像和视频生成 API - 比官方价格最高节�
   <Card title="Nano Banana 2 Lite" icon="feather" href="/zh/models/nano-banana-2-lite">
     经济型生成，固定 24 积分/张。
   </Card>
-  <Card title="GPT Image 2" icon="image" href="/zh/models/gpt-image-2">
-    OpenAI 文生图与多参考图编辑，固定 9 积分/次。
+  <Card title="Nano Banana Pro" icon="bolt" href="/zh/models/nano-banana-pro">
+    高细节 Google 图像生成，最高支持 4K。
+  </Card>
+  <Card title="Nano Banana" icon="lemon" href="/zh/models/nano-banana">
+    Google 驱动的智能模式生成。
+  </Card>
+  <Card title="Imagen 4" icon="image" href="/zh/models/imagen-4">
+    Google Imagen 4 文生图，提供 Fast、Standard、Ultra 三档。
+  </Card>
+  <Card title="GPT Image 2.6" icon="image" href="/zh/models/gpt-image-2-6">
+    OpenAI 旗舰 1K/2K/4K 生成与最多 16 张参考图编辑。
   </Card>
   <Card title="GPT Image 2.5" icon="image" href="/zh/models/gpt-image-2-5">
-    OpenAI 1K/2K/4K 生成与编辑，支持最多 16 张参考图。
+    OpenAI Flare 与 Sunburst 1K/2K/4K 生成与编辑。
+  </Card>
+  <Card title="GPT Image 2" icon="image" href="/zh/models/gpt-image-2">
+    OpenAI 1K/2K/4K 文生图与编辑，9 积分起。
+  </Card>
+  <Card title="Grok Imagine Image 2.0" icon="bolt" href="/zh/models/grok-imagine-image-2">
+    xAI 图像生成与最多 5 张参考图编辑，固定 29 积分。
+  </Card>
+  <Card title="Midjourney" icon="palette" href="/zh/models/midjourney">
+    Midjourney V8.2–V5.1 及 Niji 8/7/6 四宫格生成。
+  </Card>
+  <Card title="FLUX.3" icon="sparkles" href="/zh/models/flux-3-image">
+    Black Forest Labs 旗舰模型，支持 768sq 至 4K 与 grounding。
+  </Card>
+  <Card title="FLUX.3 Klein" icon="feather" href="/zh/models/flux-3-klein">
+    高速低成本 FLUX.3 轻量版，10 积分起。
+  </Card>
+  <Card title="FLUX.2 Max" icon="sparkles" href="/zh/models/flux-2-max">
+    商业棚拍级 1MP–4MP 生成，最多 8 张参考图。
+  </Card>
+  <Card title="Seedream 5.5" icon="sparkles" href="/zh/models/seedream-5-5">
+    字节跳动最新旗舰，最高 3K，原生支持透明 PNG 背景。
+  </Card>
+  <Card title="Seedream 5.0 Pro" icon="image" href="/zh/models/seedream-5-pro">
+    字节跳动文字密集生成与单参考图编辑。
+  </Card>
+  <Card title="Seedream 5.0 Lite" icon="image" href="/zh/models/seedream-5-lite">
+    2K/3K/4K 统一 44 积分，支持最多 14 张参考图。
+  </Card>
+  <Card title="Seedream 5.0 Flash" icon="bolt" href="/zh/models/seedream-5-flash">
+    1K/1.5K/2K 极速生成，统一 25 积分/张。
+  </Card>
+  <Card title="Seedream 4.0 & 4.5" icon="sparkles" href="/zh/models/seedream">
+    多图融合与最高 4K 批量生成。
+  </Card>
+  <Card title="Qwen Image 3.0 Pro" icon="image" href="/zh/models/qwen-image-3-0-pro">
+    阿里千问旗舰双语复杂文字排版与包装设计。
+  </Card>
+  <Card title="Qwen Image 3.0" icon="image" href="/zh/models/qwen-image-3-0">
+    千问双语排版生成与编辑，1K/2K 统一 30 积分。
   </Card>
   <Card title="Qwen Image 2.0" icon="image" href="/zh/models/qwen-image-2">
     Qwen Image 2.0 与 2.0 Pro，1K/2K 输出。
   </Card>
-  <Card title="Seedream 5.0 Pro" icon="image" href="/zh/models/seedream-5-pro">
-    字节跳动文字密集生成与单参考图编辑，1K/1.5K/2K 输出。
+  <Card title="Wan 2.7 Image Pro" icon="image" href="/zh/models/wan-2-7-image-pro">
+    阿里万相 1K/2K/4K 生成，支持思考推理增强。
+  </Card>
+  <Card title="Wan 2.7 Image" icon="image" href="/zh/models/wan-2-7-image">
+    万相 1K/2K 生成与最多 9 张参考图编辑，固定 34 积分。
+  </Card>
+  <Card title="Z-Image Turbo" icon="bolt" href="/zh/models/z-image-turbo">
+    阿里通义蒸馏极速文生图，固定 6 积分/张。
+  </Card>
+  <Card title="Ideogram V3" icon="pen-nib" href="/zh/models/ideogram-v3">
+    平面设计、高精准排版、重混与蒙版编辑。
+  </Card>
+  <Card title="Ideogram Character" icon="user" href="/zh/models/ideogram-character">
+    基于单张人像生成角色一致的多场景画面。
+  </Card>
+  <Card title="Recraft Remove Background" icon="scissors" href="/zh/models/recraft-remove-background">
+    免提示词精准去背景工具，8 积分/次。
+  </Card>
+  <Card title="Recraft Crisp Upscale" icon="expand" href="/zh/models/recraft-crisp-upscale">
+    免提示词边缘锐化高清放大，4 积分/次。
+  </Card>
+  <Card title="Kling v4 Image" icon="image" href="/zh/models/kling-v4-image">
+    快手可灵 2K、4K 与 8K 超高分辨率图像生成。
+  </Card>
+  <Card title="MiniMax H3 Image" icon="image" href="/zh/models/minimax-h3-image">
+    最多 16 张参考图与最高 4K 输出，14 积分起。
+  </Card>
+  <Card title="Hunyuan Image 3.5" icon="image" href="/zh/models/hunyuan-image-3-5">
+    腾讯混元双语 1K/2K/4K 生成与编辑。
+  </Card>
+  <Card title="Muse Image" icon="feather" href="/zh/models/muse-image">
+    轻量生成与最多 9 张参考图编辑，固定 8 积分。
   </Card>
 </CardGroup>
 
 ## 视频生成
 
-创建令人惊叹的 AI 生成视频。
+覆盖 36 款公开 AI 视频生成模型。
 
 <CardGroup cols={3}>
   <Card title="Veo 3.1" icon="video" href="/zh/models/veo-3-1">
-    Google 最新的视频生成模型。
+    Google Veo 3.1 Lite、Fast 与 Quality，最高 4K。
   </Card>
-  <Card title="Kling AI" icon="film" href="/zh/models/kling-ai">
-    多个版本适用于不同场景。
+  <Card title="Gemini Omni 1.2 Flash" icon="sparkles" href="/zh/models/gemini-omni-1-2-flash">
+    Google 360p–4K 按秒计费视频，支持首尾帧与参考图。
   </Card>
-  <Card title="Seedance Pro" icon="clapperboard" href="/zh/models/seedance-pro-fast">
+  <Card title="Gemini Omni Video" icon="video" href="/zh/models/gemini-omni-video">
+    Google 按条计费 720p/1080p/4K 视频，最多 7 张参考图。
+  </Card>
+  <Card title="Gemini Omni Flash" icon="sparkles" href="/zh/models/gemini-omni-flash">
+    按视频计费，最高 4K。
+  </Card>
+  <Card title="Seedance 2.5" icon="clapperboard" href="/zh/models/seedance-2-5">
+    字节跳动旗舰 4–30 秒视频，最高 4K，支持图文音多参考。
+  </Card>
+  <Card title="Seedance 2.5 Flash" icon="bolt" href="/zh/models/seedance-2-5-flash">
+    高速 480p/720p Seedance 2.5 视频，最长 30 秒。
+  </Card>
+  <Card title="Seedance 2.0" icon="clapperboard" href="/zh/models/seedance-2-0">
+    4–15 秒多模态视频，最高 4K，支持音频参考。
+  </Card>
+  <Card title="Seedance 2.0 Fast" icon="bolt" href="/zh/models/seedance-2-0-fast">
+    更快速的 480p/720p Seedance 2.0 有声视频。
+  </Card>
+  <Card title="Seedance 2.0 Mini" icon="clapperboard" href="/zh/models/seedance-2-0-mini">
+    低成本 480p/720p 有声视频。
+  </Card>
+  <Card title="Seedance Pro Fast" icon="clapperboard" href="/zh/models/seedance-pro-fast">
     快速视频生成，最高支持 1080p。
+  </Card>
+  <Card title="Kling v4" icon="film" href="/zh/models/kling-v4">
+    快手可灵旗舰 3–30 秒 SDR/HDR 视频，最高 4K，支持多关键帧。
+  </Card>
+  <Card title="Kling v4 Flash" icon="bolt" href="/zh/models/kling-v4-flash">
+    高速 720p Kling v4 视频，最长 20 秒。
+  </Card>
+  <Card title="Kling Video O1" icon="film" href="/zh/models/kling-video-o1">
+    推理增强 720p/1080p 视频，支持首尾帧与参考图。
   </Card>
   <Card title="Kling v3" icon="film" href="/zh/models/kling-v3">
     3–15 秒 720p/1080p 视频，支持原生音频。
@@ -95,20 +197,68 @@ description: "统一的 AI 图像和视频生成 API - 比官方价格最高节�
   <Card title="Kling v3 Omni" icon="images" href="/zh/models/kling-v3-omni">
     单个视频最多组合 7 张参考图。
   </Card>
-  <Card title="Seedance 2.0 Mini" icon="clapperboard" href="/zh/models/seedance-2-0-mini">
-    低成本 480p/720p 有声视频。
+  <Card title="Kling AI" icon="film" href="/zh/models/kling-ai">
+    Kling V1.x–V2.6，支持运镜与运动笔刷控制。
+  </Card>
+  <Card title="PixVerse V6 Max" icon="wand-magic-sparkles" href="/zh/models/pixverse-v6-max">
+    旗舰 360p–1080p PixVerse 视频，最长 15 秒。
   </Card>
   <Card title="PixVerse V6" icon="wand-magic-sparkles" href="/zh/models/pixverse-v6">
     文生、图生、首尾帧过渡与多参考图视频。
   </Card>
   <Card title="Grok Imagine Video 1.5" icon="bolt" href="/zh/models/grok-imagine-video-1-5">
-    xAI 视频模型，支持文本或最多 7 张参考图。
+    xAI 480p/720p/1080p 视频，支持文本、首尾帧与参考图。
   </Card>
-  <Card title="Gemini Omni Flash" icon="sparkles" href="/zh/models/gemini-omni-flash">
-    按视频计费，最高 4K。
+  <Card title="MiniMax H3" icon="video" href="/zh/models/minimax-h3">
+    自带立体声音频的 768p 与 2K 视频，最长 15 秒。
+  </Card>
+  <Card title="Hailuo 2.3" icon="video" href="/zh/models/hailuo-2-3">
+    MiniMax 海螺 2.3 Standard 与 Pro 图生视频（768p/1080p）。
+  </Card>
+  <Card title="Wan 3.0" icon="video" href="/zh/models/wan-3-0">
+    阿里万相 2–30 秒多模态视频，支持图像与音频参考。
+  </Card>
+  <Card title="Wan 3.0 Prime" icon="sparkles" href="/zh/models/wan-3-0-prime">
+    旗舰 Wan 3.0 Prime，最高 1080p 与 30 秒时长。
+  </Card>
+  <Card title="Wan 2.7" icon="video" href="/zh/models/wan-2-7">
+    支持文生、首尾帧、参考图与音频驱动的 720p/1080p 视频。
   </Card>
   <Card title="Wan 2.6 Flash" icon="image" href="/zh/models/wan-2-6-flash">
     720p/1080p 无声图生视频。
+  </Card>
+  <Card title="Wan 2.2 Speech-to-Video" icon="microphone" href="/zh/models/wan-2-2-speech-to-video">
+    语音音频驱动的口型同步人像视频。
+  </Card>
+  <Card title="HappyHorse 1.1" icon="video" href="/zh/models/happyhorse-1-1">
+    支持文生、图生与最多 9 张参考图的 720p/1080p 视频。
+  </Card>
+  <Card title="Vidu Q4" icon="video" href="/zh/models/vidu-q4">
+    支持图生与最多 15 张参考图，覆盖 540p 至 4K。
+  </Card>
+  <Card title="Vidu Q3 Pro" icon="video" href="/zh/models/vidu-q3-pro">
+    1–16 秒文生与首尾帧有声视频。
+  </Card>
+  <Card title="Vidu Q3 Turbo" icon="bolt" href="/zh/models/vidu-q3-turbo">
+    高速高性价比 540p/720p/1080p Vidu Q3 视频。
+  </Card>
+  <Card title="FLUX.3 Video" icon="sparkles" href="/zh/models/flux-3-video">
+    Black Forest Labs Draft、HD 与 FHD 视频，最长 20 秒。
+  </Card>
+  <Card title="LTX 2.5 Pro" icon="film" href="/zh/models/ltx-2-5-pro">
+    Lightricks 720p/1080p 原生有声视频，最高 50 fps。
+  </Card>
+  <Card title="LTX 2.5 Fast" icon="bolt" href="/zh/models/ltx-2-5-fast">
+    支持文生、图生与音频生视频，最高 1440p 与 20 秒。
+  </Card>
+  <Card title="Magi-2" icon="wand-magic-sparkles" href="/zh/models/magi-2">
+    Sand.ai 1080p 长镜头视频（4–30 秒）。
+  </Card>
+  <Card title="SkyReels V4" icon="clapperboard" href="/zh/models/skyreels-v4">
+    昆仑万维 Fast 与 Standard 叙事视频，最高 1080p。
+  </Card>
+  <Card title="Muse Video" icon="feather" href="/zh/models/muse-video">
+    超低成本 720p 有声视频，仅 5 积分/秒。
   </Card>
 </CardGroup>
 
@@ -118,7 +268,7 @@ description: "统一的 AI 图像和视频生成 API - 比官方价格最高节�
 
 <CardGroup cols={3}>
   <Card title="Suno" icon="music" href="/zh/models/suno">
-    通过音乐动作生成歌曲与音效，并支持续写、翻唱、分轨与歌词。
+    通过 33 个音乐动作生成歌曲与音效，并支持续写、翻唱、分轨与歌词。
   </Card>
 </CardGroup>
 

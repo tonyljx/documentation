@@ -1,0 +1,74 @@
+---
+title: "Midjourney"
+description: "使用 Midjourney V8.2 至 V5.1 及 Niji 8/7/6 生成高审美与动漫风格四宫格图像"
+icon: "image"
+---
+
+## Midjourney
+
+Midjourney 支持通过结构化 JSON 参数（无需拼接斜杠命令后缀）调用艺术插画、杂志级摄影以及专属动漫模型（`niji-8`、`niji-7`、`niji-6`）。
+
+每个被接受的请求在 `result_urls` 中返回最多 4 张网格结果图。注意：当 `version` 为 `8.2`、`8.1` 或 `niji-8` 时不支持 `speed: "turbo"`，请改用 `fast` 或 `relax`。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–4,000 个字符 |
+| `speed` | 否 | `relax`、`fast`（默认）、`turbo`（`8.2`、`8.1` 与 `niji-8` 禁用 `turbo`） |
+| `version` | 否 | `8.2`（默认）、`8.1`、`7`、`6.1`、`5.2`、`5.1`、`niji-8`、`niji-7`、`niji-6` |
+| `aspect_ratio` | 否 | `1:1`（默认）、`16:9`、`9:16`、`4:3`、`3:4`、`3:2`、`2:3`、`4:5`、`5:4`、`21:9` |
+| `image_urls` | 否 | 最多 5 个公网 HTTP(S) 参考图 URL |
+| `negative_prompt` | 否 | 最多 1,000 个字符 |
+| `stylize` | 否 | 整数 `0`–`1000` |
+| `chaos` | 否 | 整数 `0`–`100` |
+| `weird` | 否 | 整数 `0`–`3000` |
+| `raw` | 否 | `true` 或 `false` |
+| `seed` | 否 | 整数 `0`–`4294967295` |
+
+```json
+{
+  "prompt": "红枫与晨雾环绕的现代庭院亭阁建筑摄影，柔和晨光",
+  "speed": "fast",
+  "version": "8.2",
+  "aspect_ratio": "16:9",
+  "stylize": 250,
+  "raw": true
+}
+```
+
+提交到 `POST /api/v1/task/submit/midjourney`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/mj-1.png",
+      "https://cdn.wizzx.ai/images/2026/12/01/mj-2.png",
+      "https://cdn.wizzx.ai/images/2026/12/01/mj-3.png",
+      "https://cdn.wizzx.ai/images/2026/12/01/mj-4.png"
+    ],
+    "error": "",
+    "credits_deducted": 85
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 速度档位 (`speed`) | 每次请求积分 |
+| --- | --- |
+| Relax (`relax`) | 70 |
+| Fast (`fast`) | 85 |
+| Turbo (`turbo`) | 154 |
+
+<Note>
+  按每次请求计费（单次请求返回最多 4 张结果图）。`version`、`aspect_ratio`、风格微调参数及参考图不影响价格。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Midjourney API 参考](/zh/api-reference/endpoint/submit-midjourney)。

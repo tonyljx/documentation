@@ -1,12 +1,12 @@
 ---
 title: "Submit Grok Imagine Video 1.5 task"
-description: "POST a Grok Imagine Video 1.5 text-to-video or reference image-to-video task"
+description: "POST a Grok Imagine Video 1.5 text-to-video, frame transition, or reference image-to-video task"
 openapi: "POST /api/v1/task/submit/grok-imagine-video-1.5"
 ---
 
 ## Submit task
 
-`prompt` is required. Omit `image_urls` for text-to-video, or provide 1–7 public HTTP(S) image URLs for image-to-video; `type` is inferred when omitted. `resolution` is `480p` or `720p` (default) and `duration` is 6–15 seconds (default 6).
+`prompt` is required. Omit image inputs for text-to-video, pass `first_frame_image` (and optional `last_frame_image`) for frame-guided video, or pass 1–7 public HTTP(S) `image_urls` for reference image-to-video (`first_frame_image`/`last_frame_image` and `image_urls` are mutually exclusive). `resolution` supports `480p`, `720p` (default), or `1080p` (`1080p` accepts only pure text-to-video or `first_frame_image` alone), and `duration` is 6–15 seconds (default 6).
 
 ```bash
 curl --fail-with-body --silent --show-error \
@@ -16,9 +16,9 @@ curl --fail-with-body --silent --show-error \
   --data '{
     "prompt": "Waves crash against a lighthouse at golden hour",
     "aspect_ratio": "16:9",
-    "resolution": "720p",
+    "resolution": "1080p",
     "duration": 6
   }'
 ```
 
-The gateway charges per second: 480p = 20, 720p = 37 credits. Reference images are not billed. Read `/pricing` for the current amount.
+The gateway charges per second: 480p = 20, 720p = 37, 1080p = 68 credits. Input images are not billed separately. Read `/pricing` for the current amount.

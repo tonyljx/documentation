@@ -1,0 +1,23 @@
+---
+title: "Submit Kling v4 Flash task"
+description: "POST a Kling v4 Flash 720p text, first-frame, or reference video task"
+openapi: "POST /api/v1/task/submit/kling-v4-flash"
+---
+
+## Submit task
+
+`prompt` is required (1–8,000 characters). Omit images for text-to-video (`aspect_ratio` cannot be `auto`), pass `first_frame_image`, or pass 1–10 `reference_image_urls`. Output is 720p with `duration` from 3 to 20 seconds (default 5).
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/kling-v4-flash \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Waves lapping against wooden pier pilings under warm sunset light",
+    "aspect_ratio": "16:9",
+    "duration": 5
+  }'
+```
+
+The gateway charges 132 credits per second at 720p. Read `/pricing` for the current amount.

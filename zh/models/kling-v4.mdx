@@ -1,0 +1,72 @@
+---
+title: "Kling v4"
+description: "使用 Kling v4 从文本、多关键帧或最多 10 张参考图生成 3–30 秒、SDR 或 HDR、最高 4K 视频"
+icon: "video"
+---
+
+## Kling v4
+
+Kling v4 是快手的旗舰级可灵 VIDEO 4.0 模型。`kling-v4` 支持生成 3–30 秒、最高 4K 的 SDR 或 HDR 视频，覆盖文生视频、多关键帧序列（`first_frame_image`、最多 8 张中间 `keyframe_urls` 以及 `last_frame_image`）以及多图参考（`reference_image_urls`）。
+
+- **文生视频**：省略帧参数与 `reference_image_urls`。
+- **关键帧生视频**：传 `first_frame_image`，可搭配最多 8 张中间关键帧 `keyframe_urls` 与尾帧 `last_frame_image`。设置 `first_frame_image` 时，请省略 `aspect_ratio` 或传 `"auto"`——非 `auto` 比例会返回 HTTP 422。
+- **参考图生视频**：在 `reference_image_urls` 中传入 1–10 个公网 HTTP(S) URL（与 `first_frame_image`、`keyframe_urls`、`last_frame_image` 互斥）。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–8,000 个字符 |
+| `first_frame_image` | 否 | 首帧公网 HTTP(S) URL；与 `reference_image_urls` 互斥 |
+| `keyframe_urls` | 否 | 0–8 个中间关键帧公网 HTTP(S) URL；依赖 `first_frame_image` |
+| `last_frame_image` | 否 | 尾帧公网 HTTP(S) URL；依赖 `first_frame_image` |
+| `reference_image_urls` | 否 | 0–10 个公网 HTTP(S) 参考图 URL；与 `first_frame_image`、`keyframe_urls`、`last_frame_image` 互斥 |
+| `aspect_ratio` | 否 | `16:9`（默认）、`9:16`、`1:1`、`21:9`、`4:3`、`3:4`、`auto`；传 `first_frame_image` 时请省略或使用 `auto` |
+| `resolution` | 否 | `720p`（默认）、`1080p`、`4k` |
+| `dynamic_range` | 否 | `sdr`（默认）或 `hdr`；`hdr` 仅支持 `1080p` 与 `4k`（`720p` 下传 `hdr` 会被拒绝） |
+| `duration` | 否 | `3`–`30` 的整数秒，默认 `5` |
+
+每个请求生成一个视频。如需更低延迟的 720p 生成，请使用 [Kling v4 Flash](/zh/models/kling-v4-flash)。
+
+```json
+{
+  "prompt": "赛车驶出雨水浸透的维修站通道冲入探照灯照亮的弯道，湿滑柏油路面上火花四溅",
+  "aspect_ratio": "21:9",
+  "resolution": "1080p",
+  "dynamic_range": "hdr",
+  "duration": 5
+}
+```
+
+提交到 `POST /api/v1/task/submit/kling-v4`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "2d60f4a8-9b31-4e72-8c05-1a84d3b2e923",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/kling-v4.mp4"],
+    "error": "",
+    "credits_deducted": 1965
+  },
+  "request_id": "7f32a1c9-5d04-4b88-9a17-4c91e6f0d024"
+}
+```
+
+### 计费
+
+Kling v4 按秒计费，单价由 `resolution` 和 `dynamic_range` 决定；关键帧与参考图不另收费。
+
+| 分辨率 | `sdr`（积分/秒） | `hdr`（积分/秒） |
+| --- | --- | --- |
+| 720p | 220 | 不支持 |
+| 1080p | 327 | 393 |
+| 4k | 762 | 870 |
+
+<Note>
+  示例：默认 5 秒 720p SDR 视频消耗 220 × 5 = 1,100 积分；5 秒 1080p HDR 视频消耗 393 × 5 = 1,965 积分。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Kling v4 API 参考](/zh/api-reference/endpoint/submit-kling-v4)。

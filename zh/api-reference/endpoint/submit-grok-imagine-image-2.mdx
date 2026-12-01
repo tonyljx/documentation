@@ -1,0 +1,22 @@
+---
+title: "提交 Grok Imagine Image 2.0 任务"
+description: "POST xAI Grok Imagine Image 2.0 文生图或图片编辑任务"
+openapi: "POST /api/v1/task/submit/grok-imagine-image-2"
+---
+
+## 提交任务
+
+`prompt` 必填。文生图时省略 `image_urls`；图片编辑时最多传入 5 个公网 HTTP(S) 图片 URL。注意 `aspect_ratio` 不支持 `auto`，省略时默认使用 `1:1`。每个被接受的请求生成一张图片。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/grok-imagine-image-2 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "黄昏沙漠沙丘中伫立的宇航员戏剧感肖像，温暖轮廓光",
+    "aspect_ratio": "3:2"
+  }'
+```
+
+网关按每张固定 29 积分计费。具体积分以 `/pricing` 为准。 完整参数说明请查看 [Grok Imagine Image 2.0 模型指南](/zh/models/grok-imagine-image-2)。

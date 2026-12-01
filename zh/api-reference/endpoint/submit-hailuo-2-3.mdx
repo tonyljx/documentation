@@ -1,0 +1,25 @@
+---
+title: "提交 Hailuo 2.3 任务"
+description: "POST Hailuo 2.3 Standard 或 Pro 图生视频任务"
+openapi: "POST /api/v1/task/submit/hailuo-2.3"
+---
+
+## 提交任务
+
+`prompt`（1–3,000 个字符）与 `image_url`（公网 HTTP(S) URL）均必填。`mode` 为 `standard`（默认）或 `pro`，`resolution` 为 `768p`（默认）或 `1080p`，`duration` 为 `6`（默认）或 `10` 秒（`10` 秒仅支持 `768p`）。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/hailuo-2.3 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "镜头围绕腕表轻微环绕，表圈反射高光",
+    "image_url": "https://example.com/watch.jpg",
+    "mode": "standard",
+    "resolution": "768p",
+    "duration": 6
+  }'
+```
+
+网关按视频计费：Standard 为 231（768p 6秒）/ 385（768p 10秒或 1080p 6秒）积分；Pro 为 347（768p 6秒）/ 693（768p 10秒）/ 616（1080p 6秒）积分。具体积分以 `/pricing` 为准。

@@ -1,0 +1,60 @@
+---
+title: "Wan 3.0 Prime"
+description: "Generate flagship 2-30 second Wan 3.0 Prime videos with higher motion fidelity, multi-reference consistency, and audio"
+icon: "video"
+---
+
+## Wan 3.0 Prime
+
+Wan 3.0 Prime is the higher-capacity flagship tier of Alibaba's Wan 3.0 video family, sharing the exact same request schema as [Wan 3.0](/models/wan-3-0) while delivering stronger physical motion coherence, multi-subject consistency, and cinematic detail across 2–30 second clips.
+
+- **Text-to-video**: provide `prompt` without image inputs.
+- **First / last frame**: set `first_frame_image` and optionally `last_frame_image`.
+- **Multi-reference**: pass 1–10 URLs in `reference_image_urls` (mutually exclusive with `first_frame_image`) and up to 5 clips in `reference_audio_urls`.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, at most 20,000 characters |
+| `first_frame_image` | No | Public HTTP(S) URL for the opening frame. Mutually exclusive with `reference_image_urls` |
+| `last_frame_image` | No | Public HTTP(S) URL for the closing frame. Requires `first_frame_image` |
+| `reference_image_urls` | No | 1–10 public HTTP(S) reference image URLs. Mutually exclusive with `first_frame_image` |
+| `reference_audio_urls` | No | 1–5 public HTTP(S) reference audio URLs |
+| `aspect_ratio` | No | `adaptive` (default), `16:9`, `9:16`, `1:1`, `4:3`, `3:4` |
+| `resolution` | No | `480p`, `720p` (default), or `1080p` |
+| `duration` | No | Integer seconds from `2` to `30`, default `5` |
+| `generate_audio` | No | `true` (default) or `false`. Does not change the price |
+| `seed` | No | Integer from `0` to `2147483647` |
+
+Each request produces one video. Reference video inputs and automatic (`-1`) duration are not offered.
+
+```json
+{
+  "prompt": "Two astronauts assemble modular solar panels in low Earth orbit as sunlight glints across the visor",
+  "reference_image_urls": [
+    "https://example.com/suit-design.jpg",
+    "https://example.com/station-module.jpg"
+  ],
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "duration": 8,
+  "generate_audio": true
+}
+```
+
+Submit to `POST /api/v1/task/submit/wan-3.0-prime`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+### Pricing
+
+| Resolution | Credits per second |
+| --- | --- |
+| 480p | 97 |
+| 720p | 194 |
+| 1080p | 388 |
+
+<Note>
+  Example: a 5-second 1080p video costs 388 × 5 = 1,940 credits, with or without audio or reference media. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Wan 3.0 Prime API reference](/api-reference/endpoint/submit-wan-3-0-prime) for the machine-readable Schema.

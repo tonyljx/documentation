@@ -1,0 +1,25 @@
+---
+title: "Submit Kling v4 task"
+description: "POST a Kling v4 SDR or HDR text, multi-keyframe, or reference video task up to 4K"
+openapi: "POST /api/v1/task/submit/kling-v4"
+---
+
+## Submit task
+
+`prompt` is required (1–8,000 characters). Optionally pass `first_frame_image` (with up to 8 `keyframe_urls` and `last_frame_image`; omit `aspect_ratio` or use `"auto"`) or 1–10 `reference_image_urls`. `resolution` supports `720p` (default), `1080p`, or `4k`, `dynamic_range` supports `sdr` (default) or `hdr` (`hdr` requires `1080p` or `4k`), and `duration` is 3–30 seconds (default 5).
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/kling-v4 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "A falcon diving past snow-covered mountain ridges in crisp morning light",
+    "aspect_ratio": "16:9",
+    "resolution": "1080p",
+    "dynamic_range": "sdr",
+    "duration": 5
+  }'
+```
+
+The gateway charges per second: 720p SDR = 220, 1080p SDR / HDR = 327 / 393, 4k SDR / HDR = 762 / 870 credits. Read `/pricing` for the current amount.

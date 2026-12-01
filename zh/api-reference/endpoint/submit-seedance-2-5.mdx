@@ -1,0 +1,25 @@
+---
+title: "提交 Seedance 2.5 任务"
+description: "POST Seedance 2.5 最高 4K 文生、首尾帧或多参考视频任务"
+openapi: "POST /api/v1/task/submit/seedance-2.5"
+---
+
+## 提交任务
+
+`prompt` 必填（3–20,000 个字符）。可选传 `first_frame_image`（搭配 `last_frame_image`）或 1–30 个 `reference_image_urls`，并可传最多 10 个 `reference_audio_urls`。`resolution` 支持 `480p`、`720p`（默认）、`1080p` 或 `4k`，`duration` 为 4–30 秒（默认 5），`output_format` 为 `mp4`（默认）或 `mov`。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/seedance-2.5 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "黎明低空海雾环绕海蚀柱的航拍穿越镜头",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "duration": 5,
+    "output_format": "mp4"
+  }'
+```
+
+网关按秒计费：480p = 216、720p = 485、1080p = 1,216、4k = 1,931 积分/秒。具体积分以 `/pricing` 为准。

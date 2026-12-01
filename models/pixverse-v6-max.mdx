@@ -1,0 +1,72 @@
+---
+title: "PixVerse V6 Max"
+description: "Generate 1-15 second PixVerse V6 Max videos from text or one image at 360p to 1080p with optional audio"
+icon: "video"
+---
+
+## PixVerse V6 Max
+
+PixVerse V6 Max is PixVerse's high-fidelity video generation model. Use `pixverse-v6-max` for text-to-video or single-image animation from 1 to 15 seconds across 360p, 540p, 720p, and 1080p, with optional synchronized audio.
+
+- **Text-to-video**: omit `image_urls` (prompt up to 5,000 characters); `aspect_ratio` controls framing.
+- **Image-to-video**: pass 1 public HTTP(S) URL in `image_urls` (prompt up to 2,048 characters). Output framing follows the input image, so **omit `aspect_ratio`** — sending `aspect_ratio` with `image_urls` returns HTTP 422.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text: 1–5,000 characters for `text-to-video`, 1–2,048 characters for `image-to-video` |
+| `type` | No | `text-to-video` or `image-to-video`; inferred from `image_urls` when omitted |
+| `image_urls` | For `image-to-video` | Omit for `text-to-video`; exactly 1 public HTTP(S) image URL for `image-to-video` |
+| `aspect_ratio` | No | `16:9` (default), `9:16`, `4:3`, `3:4`, `1:1`, `2:3`, `3:2`, `21:9`. Text-to-video only; rejected when `image_urls` is set |
+| `resolution` | No | `360p`, `540p` (default), `720p`, `1080p` |
+| `duration` | No | Integer seconds from `1` to `15`, default `5` |
+| `generate_audio` | No | `false` (default) or `true` |
+| `seed` | No | `0`–`2147483647` |
+
+Each request produces one video.
+
+```json
+{
+  "prompt": "Rain-slick Tokyo crosswalk at dusk, reflections shimmering under neon signs, smooth dolly-in",
+  "type": "text-to-video",
+  "aspect_ratio": "16:9",
+  "resolution": "720p",
+  "duration": 5,
+  "generate_audio": true
+}
+```
+
+Submit to `POST /api/v1/task/submit/pixverse-v6-max`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "8a12d4b0-5c19-48a2-9e01-3b7f92c4d110",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/pixverse-v6-max.mp4"],
+    "error": "",
+    "credits_deducted": 520
+  },
+  "request_id": "f19b3c42-71a0-4d88-b52e-60a91c8e3401"
+}
+```
+
+### Pricing
+
+PixVerse V6 Max is billed per second by resolution and audio setting.
+
+| Resolution | Silent (credits/s) | With audio (credits/s) |
+| --- | --- | --- |
+| 360p | 42 | 62 |
+| 540p | 62 | 76 |
+| 720p | 76 | 104 |
+| 1080p | 151 | 191 |
+
+<Note>
+  Example: a 5-second silent 540p video costs 62 × 5 = 310 credits; a 5-second 720p video with audio costs 104 × 5 = 520 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [PixVerse V6 Max API reference](/api-reference/endpoint/submit-pixverse-v6-max) for the machine-readable Schema.

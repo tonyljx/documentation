@@ -1,0 +1,23 @@
+---
+title: "提交 Magi-2 任务"
+description: "POST Magi-2 1080p 文生、首尾帧或参考图视频任务"
+openapi: "POST /api/v1/task/submit/magi-2"
+---
+
+## 提交任务
+
+`prompt` 必填（1–5,000 个字符）。文生视频省略图片参数（不可传 `auto` 比例），或传 `first_frame_image`（可选 `last_frame_image`），或传 1–5 个公网 HTTP(S) `image_urls`（带图片时不可传 `21:9`）。输出 1080p，`duration` 为 4–30 秒（默认 5）。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/magi-2 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "阳光洒满植物温室的连续跟拍镜头",
+    "aspect_ratio": "16:9",
+    "duration": 5
+  }'
+```
+
+网关按 1080p 每秒 124 积分计费。具体积分以 `/pricing` 为准。

@@ -1,0 +1,49 @@
+---
+title: "Wan 2.2 Speech-to-Video"
+description: "使用 Wan 2.2 Speech-to-Video 将人像图与语音音频驱动生成 3–7 秒口型同步视频（480p/580p/720p）"
+icon: "video"
+---
+
+## Wan 2.2 Speech-to-Video
+
+Wan 2.2 Speech-to-Video（`wan-2.2-speech-to-video`）是阿里巴巴通义万相语音驱动口型与人物表演视频模型。同时提供人像 `image_url`、语音 `audio_url` 与动作场景描述 `prompt`，即可生成 3–7 秒、480p/580p/720p 的口型同步说话视频。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，用于描述神态、肢体动作与运镜，最多 2,000 个字符 |
+| `image_url` | 是 | 公网 HTTP(S) 人像或角色图片 URL |
+| `audio_url` | 是 | 公网 HTTP(S) 语音音频 URL |
+| `resolution` | 否 | `480p`（默认）、`580p` 或 `720p` |
+| `duration` | 否 | `3`–`7` 的整数秒，默认 `5`（内部固定 16 fps 渲染，确保精确整秒时长） |
+| `negative_prompt` | 否 | 最多 500 个字符 |
+| `seed` | 否 | 大于等于 `0` 的整数 |
+
+每次请求生成一段口型同步视频。
+
+```json
+{
+  "prompt": "演播室主持人面带自然微笑望向镜头讲话，伴随轻微手势动作",
+  "image_url": "https://example.com/presenter.jpg",
+  "audio_url": "https://example.com/voiceover.mp3",
+  "resolution": "720p",
+  "duration": 5
+}
+```
+
+提交至 `POST /api/v1/task/submit/wan-2.2-speech-to-video`。保存返回的 `data.task_id`，并通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+### 计费
+
+| 分辨率 | 积分/秒 |
+| --- | --- |
+| 480p | 93 |
+| 580p | 139 |
+| 720p | 185 |
+
+<Note>
+  示例：5 秒 480p 语音驱动视频消耗 93 × 5 = 465 积分。实时费率以 `/pricing` 为准。
+</Note>
+
+机器可读 Schema 请查看 [Wan 2.2 Speech-to-Video API 参考](/zh/api-reference/endpoint/submit-wan-2-2-speech-to-video)。

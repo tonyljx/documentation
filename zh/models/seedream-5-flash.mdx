@@ -1,0 +1,61 @@
+---
+title: "Seedream 5.0 Flash"
+description: "使用字节跳动 Seedream 5.0 Flash 快速生成或编辑 1K、1.5K 与 2K 图像"
+icon: "image"
+---
+
+## Seedream 5.0 Flash
+
+Seedream 5.0 Flash（`seedream-5-flash`）是字节跳动 Seed 团队推出的低延迟图像模型，适合高频创意探索、社媒配图以及最高 `2K` 的多参考图编辑。
+
+文生图时省略 `image_urls`；图生图编辑时最多传入 10 张公网 HTTP(S) 参考图。`1K`、`1.5K` 与 `2K` 统一每张 **25 积分**。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 4–5,000 个字符的文本 |
+| `image_urls` | 否 | 最多 10 个公网 HTTP(S) 图片 URL |
+| `aspect_ratio` | 否 | `1:1`（默认）、`4:3`、`3:4`、`16:9`、`9:16`、`2:3`、`3:2`、`21:9` |
+| `resolution` | 否 | `1K`（默认）、`1.5K`、`2K`（不区分大小写） |
+| `output_format` | 否 | `jpeg`（默认）或 `png` |
+
+```json
+{
+  "prompt": "灯火温暖的夜市街边小吃摊插画，色彩鲜明",
+  "aspect_ratio": "16:9",
+  "resolution": "2K",
+  "output_format": "jpeg"
+}
+```
+
+提交到 `POST /api/v1/task/submit/seedream-5-flash`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 25
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 分辨率 | 每张积分 |
+| --- | --- |
+| 1K / 1.5K / 2K | 25 |
+
+<Note>
+  每个请求生成一张图片，`1K`、`1.5K` 与 `2K` 统一 25 积分，参考图不收附加费。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Seedream 5.0 Flash API 参考](/zh/api-reference/endpoint/submit-seedream-5-flash)。

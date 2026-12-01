@@ -1,0 +1,68 @@
+---
+title: "Magi-2"
+description: "使用 Magi-2 从文本、首尾帧或最多 5 张参考图生成 4–30 秒 1080p 有声长镜头视频"
+icon: "video"
+---
+
+## Magi-2
+
+Magi-2 是 Sand.ai 的长时长 1080p 视频生成模型。`magi-2` 支持 4–30 秒连续镜头的文生视频、首尾帧过渡与多参考图生成，默认开启音频。
+
+- **文生视频**：省略 `first_frame_image`、`last_frame_image` 与 `image_urls`，`aspect_ratio` 默认 `16:9`（无图片时不可传 `auto`）。
+- **首尾帧控制**：传 `first_frame_image`（可选 `last_frame_image`），`aspect_ratio` 默认 `auto`（带图片时不可传 `21:9`）。
+- **参考图生视频**：在 `image_urls` 中传入 1–5 个公网 HTTP(S) URL（与 `first_frame_image` / `last_frame_image` 互斥），`aspect_ratio` 默认 `auto`（不可传 `21:9`）。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–5,000 个字符 |
+| `first_frame_image` | 否 | 首帧公网 HTTP(S) URL；与 `image_urls` 互斥 |
+| `last_frame_image` | 否 | 尾帧公网 HTTP(S) URL；依赖 `first_frame_image`，与 `image_urls` 互斥 |
+| `image_urls` | 否 | 0–5 个公网 HTTP(S) 参考图 URL；与 `first_frame_image` / `last_frame_image` 互斥 |
+| `aspect_ratio` | 否 | `16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`、`auto`；无图片默认 `16:9`，有图片默认 `auto`；无图片不可传 `auto`，有图片不可传 `21:9` |
+| `duration` | 否 | `4`–`30` 的整数秒，默认 `5` |
+| `generate_audio` | 否 | `true`（默认）或 `false`，不影响每秒积分 |
+| `seed` | 否 | 大于等于 `0` 的整数 |
+
+每个请求生成一个 1080p 视频。
+
+```json
+{
+  "prompt": "日落时分海滨悬崖公路上跟拍骑行者的一镜到底长镜头",
+  "aspect_ratio": "16:9",
+  "duration": 6,
+  "generate_audio": true
+}
+```
+
+提交到 `POST /api/v1/task/submit/magi-2`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "5a91e4c0-3b27-48d6-9e14-70c2f8a5b311",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/magi-2.mp4"],
+    "error": "",
+    "credits_deducted": 744
+  },
+  "request_id": "d204b8f1-6c39-4a72-8e15-19a7c3d0e412"
+}
+```
+
+### 计费
+
+Magi-2 按 1080p 固定每秒单价计费，输入图片与 `generate_audio` 不影响价格。
+
+| 分辨率 | 积分/秒 |
+| --- | --- |
+| 1080p | 124 |
+
+<Note>
+  示例：默认 5 秒 1080p 视频消耗 124 × 5 = 620 积分；6 秒视频消耗 124 × 6 = 744 积分。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Magi-2 API 参考](/zh/api-reference/endpoint/submit-magi-2)。

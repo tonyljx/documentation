@@ -1,0 +1,25 @@
+---
+title: "提交 FLUX.2 Max 任务"
+description: "POST FLUX.2 Max 图像生成或多参考图编辑任务"
+openapi: "POST /api/v1/task/submit/flux-2-max"
+---
+
+## 提交任务
+
+`prompt` 必填。文生图时省略 `image_urls`；多参考图编辑时最多传入 8 个公网 HTTP(S) 图片 URL。`resolution` 可选 `1MP`、`2MP`（默认）、`3MP` 或 `4MP`。每个被接受的请求生成一张图片。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/flux-2-max \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "深色板岩上带有水珠的奢华机械腕表微距商业摄影，反射清晰锐利",
+    "aspect_ratio": "4:3",
+    "resolution": "2MP",
+    "output_format": "png",
+    "prompt_upsampling": true
+  }'
+```
+
+网关按 `resolution` 每张计费：1MP = 87、2MP = 124、3MP = 160、4MP = 197 积分。参考图不影响价格。具体积分以 `/pricing` 为准。 完整参数说明请查看 [FLUX.2 Max 模型指南](/zh/models/flux-2-max)。

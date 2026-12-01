@@ -1,0 +1,66 @@
+---
+title: "FLUX.3"
+description: "Generate or edit one image with Black Forest Labs FLUX.3 from 768sq up to 4K with optional grounding"
+icon: "image"
+---
+
+## FLUX.3
+
+FLUX.3 (`flux-3-image`) is Black Forest Labs' next-generation flagship image model with optional factual `grounding`, broad aspect ratio coverage (16 presets), and output tiers from `768sq` to `4k` (`1k` default).
+
+Omit `image_urls` for text-to-image, or pass up to 8 public HTTP(S) reference images at no extra reference fee. Use [FLUX.3 Klein](/models/flux-3-klein) when you want faster, lower-cost drafts.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–5,000 characters |
+| `image_urls` | No | Up to 8 public HTTP(S) image URLs |
+| `aspect_ratio` | No | `auto` (default), `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `4:5`, `5:4`, `7:5`, `5:7`, `2:1`, `1:2`, `21:9`, `9:21` |
+| `resolution` | No | `768sq`, `1k` (default), `1.5k`, `2k`, `4k` (case-insensitive) |
+| `grounding` | No | `true` or `false` |
+| `safety_tolerance` | No | Integer `0`–`5` |
+
+```json
+{
+  "prompt": "Editorial architectural photograph of a cantilevered glass library over a Nordic fjord at dusk",
+  "aspect_ratio": "21:9",
+  "resolution": "2k",
+  "grounding": true
+}
+```
+
+Submit to `POST /api/v1/task/submit/flux-3-image`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 124
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Resolution | Credits per image |
+| --- | --- |
+| 768sq | 51 |
+| 1K (`1k`) | 60 |
+| 1.5K (`1.5k`) | 87 |
+| 2K (`2k`) | 124 |
+| 4K (`4k`) | 748 |
+
+<Note>
+  Each request produces one image. Reference images and `grounding` do not change the price; `4k` is a premium ultra-high-resolution tier (748 credits). `/pricing` remains the current source of truth.
+</Note>
+
+See the [FLUX.3 API reference](/api-reference/endpoint/submit-flux-3-image) for the machine-readable Schema.

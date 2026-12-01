@@ -1,0 +1,25 @@
+---
+title: "提交 SkyReels V4 任务"
+description: "POST SkyReels V4 Fast 或 Standard 文生视频或首尾帧视频任务"
+openapi: "POST /api/v1/task/submit/skyreels-v4"
+---
+
+## 提交任务
+
+`prompt` 必填（1–5,000 个字符）。可选择 `mode`（默认 `fast` 或 `std`）、`resolution`（`480p`、默认 `720p` 或 `1080p`）以及 `duration`（3–15 秒，默认 5），并可选传 `first_frame_image` 与 `last_frame_image`。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/skyreels-v4 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "挂着灯笼的木船在晨雾缭绕的高山湖面上缓缓滑行",
+    "mode": "fast",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "duration": 5
+  }'
+```
+
+网关按秒计费：480p / 720p / 1080p 下 `fast` 分别为 124 / 170 / 424 积分/秒，`std` 分别为 170 / 216 / 539 积分/秒。具体积分以 `/pricing` 为准。

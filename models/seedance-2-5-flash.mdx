@@ -1,0 +1,73 @@
+---
+title: "Seedance 2.5 Flash"
+description: "Generate fast 4-30 second Seedance 2.5 Flash videos at 480p or 720p in MP4 or MOV from text, frames, or references"
+icon: "video"
+---
+
+## Seedance 2.5 Flash
+
+Seedance 2.5 Flash is the high-speed 480p/720p variant of ByteDance's Seedance 2.5 model. Use `seedance-2.5-flash` for 4 to 30 second videos with synchronized audio, `mp4` or `mov` output, first/last frames, up to 10 reference images, and up to 5 reference audio clips.
+
+- **Text-to-video**: omit `first_frame_image`, `last_frame_image`, and `reference_image_urls`.
+- **First / last frame**: pass `first_frame_image` (with optional `last_frame_image`). When `first_frame_image` is set, leave `aspect_ratio` omitted or `"adaptive"` — any explicit non-`adaptive` ratio returns HTTP 422.
+- **Reference-to-video**: pass 1–10 public HTTP(S) URLs in `reference_image_urls` (mutually exclusive with `first_frame_image`) and up to 5 `reference_audio_urls`.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 3–20,000 characters |
+| `first_frame_image` | No | Public HTTP(S) URL for the start frame. Mutually exclusive with `reference_image_urls` |
+| `last_frame_image` | No | Public HTTP(S) URL for the end frame; requires `first_frame_image` |
+| `reference_image_urls` | No | 0–10 public HTTP(S) reference image URLs. Mutually exclusive with `first_frame_image` |
+| `reference_audio_urls` | No | 0–5 public HTTP(S) reference audio URLs |
+| `aspect_ratio` | No | `adaptive` (default), `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9`. When `first_frame_image` is set, non-`adaptive` values are rejected |
+| `resolution` | No | `480p` or `720p` (default) |
+| `duration` | No | Integer seconds from `4` to `30`, default `5` |
+| `generate_audio` | No | `true` (default) or `false`. Does not change per-second credits |
+| `output_format` | No | `mp4` (default) or `mov` |
+
+Each request produces one video. For 1080p or 4K output, use [Seedance 2.5](/models/seedance-2-5).
+
+```json
+{
+  "prompt": "A skateboarder carving down a sunlit palm boulevard, low-angle follow cam",
+  "first_frame_image": "https://example.com/skater-start.jpg",
+  "resolution": "720p",
+  "duration": 5,
+  "generate_audio": true,
+  "output_format": "mp4"
+}
+```
+
+Submit to `POST /api/v1/task/submit/seedance-2.5-flash`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "9a40c2f8-1b73-4d26-8e19-3f51a8d4c721",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/seedance-2-5-flash.mp4"],
+    "error": "",
+    "credits_deducted": 1580
+  },
+  "request_id": "5d17e9b3-40c8-4a61-9b22-6e83f0a1c822"
+}
+```
+
+### Pricing
+
+Seedance 2.5 Flash is billed per second by `resolution`. Reference media, `generate_audio`, and `output_format` do not change the price.
+
+| Resolution | Credits per second |
+| --- | --- |
+| 480p | 143 |
+| 720p | 316 |
+
+<Note>
+  Example: the default 5-second 720p video costs 316 × 5 = 1,580 credits; a 5-second 480p video costs 143 × 5 = 715 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Seedance 2.5 Flash API reference](/api-reference/endpoint/submit-seedance-2-5-flash) for the machine-readable Schema.

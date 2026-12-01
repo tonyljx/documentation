@@ -1,0 +1,65 @@
+---
+title: "Nano Banana 2.1"
+description: "使用 Google Nano Banana 2.1 以 1K、2K 或 4K 生成或编辑一张图片，最多支持 14 张参考图"
+icon: "image"
+---
+
+## Nano Banana 2.1
+
+Nano Banana 2.1 是 Google 推出的高一致性图像生成与多参考图编辑模型。文生图时省略 `image_urls`；多图融合或编辑时最多传入 14 张参考图，可将主体、构图与风格融合到同一画面中。
+
+每个被接受的请求生成一张图片，除常规画幅外还支持 `1:4`、`4:1`、`1:8`、`8:1` 等超宽与超长构图。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–20,000 个字符 |
+| `image_urls` | 否 | 最多 14 个 HTTP(S) URL 或 base64 `data:image/...` URI |
+| `aspect_ratio` | 否 | `auto`（默认）、`1:1`、`2:3`、`3:2`、`3:4`、`4:3`、`4:5`、`5:4`、`9:16`、`16:9`、`21:9`、`1:4`、`4:1`、`1:8`、`8:1` |
+| `resolution` | 否 | `1K`（默认）、`2K`、`4K`（不区分大小写） |
+
+```json
+{
+  "prompt": "将参考图中的陶瓷马克杯与木质托盘组合成阳光洒满的咖啡馆桌面静物摄影",
+  "image_urls": [
+    "https://example.com/mug.jpg",
+    "https://example.com/tray.jpg"
+  ],
+  "aspect_ratio": "4:5",
+  "resolution": "2K"
+}
+```
+
+提交到 `POST /api/v1/task/submit/nano-banana-2.1`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 22
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 分辨率 | 每张积分 |
+| --- | --- |
+| 1K | 19 |
+| 2K | 22 |
+| 4K | 28 |
+
+<Note>
+  每个请求生成一张图片。`aspect_ratio` 与参考图数量不影响价格。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Nano Banana 2.1 API 参考](/zh/api-reference/endpoint/submit-nano-banana-2-1)。

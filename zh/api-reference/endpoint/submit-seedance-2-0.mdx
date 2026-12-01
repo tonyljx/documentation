@@ -1,0 +1,24 @@
+---
+title: "提交 Seedance 2.0 任务"
+description: "POST Seedance 2.0 文生、首尾帧或多参考视频任务"
+openapi: "POST /api/v1/task/submit/seedance-2.0"
+---
+
+## 提交任务
+
+`prompt` 必填（3–20,000 个字符）。可选传 `first_frame_image`（搭配 `last_frame_image`）或 1–9 个 `reference_image_urls`（`first_frame_image` 与 `reference_image_urls` 互斥），并可传最多 3 个 `reference_audio_urls`。`resolution` 支持 `480p`、`720p`（默认）、`1080p` 或 `4k`，`duration` 为 4–15 秒（默认 5）。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/seedance-2.0 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "金色晚风中，丝绸风筝从传统庭院屋檐上方缓缓升起",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "duration": 5
+  }'
+```
+
+网关按秒计费：480p = 147、720p = 316、1080p = 785、4k = 1,600 积分/秒。具体积分以 `/pricing` 为准。

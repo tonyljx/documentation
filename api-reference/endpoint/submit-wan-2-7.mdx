@@ -1,0 +1,24 @@
+---
+title: "Submit Wan 2.7 task"
+description: "POST a Wan 2.7 text-to-video, first/last-frame, or reference-to-video task"
+openapi: "POST /api/v1/task/submit/wan-2.7"
+---
+
+## Submit task
+
+`prompt` is required. Optionally pass `first_frame_image` (+ `last_frame_image`) for frame-guided video, `reference_image_urls` (1–5 URLs, duration `2`–`10`s) for reference-to-video, and `audio_url` for audio conditioning. `resolution` is `720p` (default) or `1080p`; `duration` is `2`–`15` seconds (default `5`).
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/wan-2.7 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Golden autumn leaves drifting across a stone courtyard pond",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "duration": 5
+  }'
+```
+
+The gateway bills per second: 720p = 124, 1080p = 185 credits. Read `/pricing` for the current amount.

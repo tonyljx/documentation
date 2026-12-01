@@ -1,0 +1,72 @@
+---
+title: "Kling Video O1"
+description: "使用 Kling Video O1 从文本、首尾帧或最多 7 张参考图生成 5 或 10 秒、720p 或 1080p 视频"
+icon: "video"
+---
+
+## Kling Video O1
+
+Kling Video O1 是快手面向多主体一致性与复杂构图推理的统一视频模型。`kling-video-o1` 支持从文本、首尾帧或最多 7 张主体/场景参考图生成 5 或 10 秒、720p 或 1080p 视频。
+
+- **文生视频**：省略 `first_frame_image`、`last_frame_image` 与 `reference_image_urls`。
+- **首尾帧控制**：传 `first_frame_image`，可搭配 `last_frame_image`。
+- **参考图生视频**：在 `reference_image_urls` 中传入 1–7 个公网 HTTP(S) URL（与 `first_frame_image` / `last_frame_image` 互斥）。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–2,500 个字符 |
+| `first_frame_image` | 否 | 首帧公网 HTTP(S) URL；与 `reference_image_urls` 互斥 |
+| `last_frame_image` | 否 | 尾帧公网 HTTP(S) URL；依赖 `first_frame_image` |
+| `reference_image_urls` | 否 | 0–7 个公网 HTTP(S) 参考图 URL；与 `first_frame_image` / `last_frame_image` 互斥 |
+| `aspect_ratio` | 否 | `16:9`（默认）、`9:16`、`1:1` |
+| `resolution` | 否 | `720p`（默认）或 `1080p` |
+| `duration` | 否 | `5`（默认）或 `10` 秒 |
+
+每个请求生成一个视频。
+
+```json
+{
+  "prompt": "将参考图中的人物与复古相机组合在阳光明媚的天台特写镜头中",
+  "reference_image_urls": [
+    "https://example.com/character.jpg",
+    "https://example.com/vintage-camera.jpg"
+  ],
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "duration": 5
+}
+```
+
+提交到 `POST /api/v1/task/submit/kling-video-o1`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4e91a2d0-7c35-4b18-9d02-8f63c1b4e327",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/kling-video-o1.mp4"],
+    "error": "",
+    "credits_deducted": 865
+  },
+  "request_id": "1b50c8f4-2e71-4a90-8c36-6d29f4a1e428"
+}
+```
+
+### 计费
+
+Kling Video O1 按秒计费，单价由 `resolution` 决定；首尾帧与参考图不另收费。
+
+| 分辨率 | 积分/秒 |
+| --- | --- |
+| 720p | 130 |
+| 1080p | 173 |
+
+<Note>
+  示例：默认 5 秒 720p 视频消耗 130 × 5 = 650 积分；5 秒 1080p 视频消耗 173 × 5 = 865 积分。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Kling Video O1 API 参考](/zh/api-reference/endpoint/submit-kling-video-o1)。

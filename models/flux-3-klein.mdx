@@ -1,0 +1,69 @@
+---
+title: "FLUX.3 Klein"
+description: "Generate or edit fast, budget-friendly images with Black Forest Labs FLUX.3 Klein from 768sq to 4K"
+icon: "image"
+---
+
+## FLUX.3 Klein
+
+FLUX.3 Klein (`flux-3-klein`) is Black Forest Labs' compact, high-throughput companion to [FLUX.3](/models/flux-3-image), offering 1–16 inference `steps`, up to 8 reference images, and output up to `4k` starting at 10 credits.
+
+Each accepted request produces one image with no surcharge for reference images.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–5,000 characters |
+| `image_urls` | No | Up to 8 public HTTP(S) image URLs |
+| `aspect_ratio` | No | `auto` (default), `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `4:5`, `5:4`, `7:5`, `5:7`, `2:1`, `1:2`, `21:9`, `9:21` |
+| `resolution` | No | `768sq`, `1k` (default), `1.5k`, `2k`, `4k` (case-insensitive) |
+| `steps` | No | Integer `1`–`16` |
+| `output_format` | No | `jpeg` (default) or `png` |
+| `safety_tolerance` | No | Integer `0`–`5` |
+| `seed` | No | Non-negative integer (`>= 0`) |
+
+```json
+{
+  "prompt": "Clean flat-lay illustration of camping gear arranged on sage canvas",
+  "aspect_ratio": "1:1",
+  "resolution": "1.5k",
+  "steps": 8,
+  "output_format": "png"
+}
+```
+
+Submit to `POST /api/v1/task/submit/flux-3-klein`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 14
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Resolution | Credits per image |
+| --- | --- |
+| 768sq | 10 |
+| 1K (`1k`) | 12 |
+| 1.5K (`1.5k`) | 14 |
+| 2K (`2k`) | 18 |
+| 4K (`4k`) | 45 |
+
+<Note>
+  Each request produces one image. `steps`, `output_format`, and reference images do not change the price. `/pricing` remains the current source of truth.
+</Note>
+
+See the [FLUX.3 Klein API reference](/api-reference/endpoint/submit-flux-3-klein) for the machine-readable Schema.

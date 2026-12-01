@@ -1,0 +1,67 @@
+---
+title: "MiniMax H3 Image"
+description: "使用 MiniMax H3 Image 生成或编辑最高 4K 图像，最多支持 16 张参考图"
+icon: "image"
+---
+
+## MiniMax H3 Image
+
+MiniMax H3 Image（`minimax-h3-image`）是 MiniMax 推出的多模态图像生成与编辑模型，最多支持 16 张参考图，提供 `1K`、`2K`（默认）与 `4K` 输出。
+
+`1K` 与 `2K` 共享 14 积分的基础单价；`image_urls` 中每传入 1 张参考图加收 **+4 积分**。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–5,000 个字符 |
+| `image_urls` | 否 | 最多 16 个公网 HTTP(S) 图片 URL（每张参考图加收 +4 积分） |
+| `aspect_ratio` | 否 | `auto`（默认）、`1:1`、`16:9`、`9:16`、`4:3`、`3:4`、`3:2`、`2:3`、`5:4`、`4:5`、`21:9` |
+| `resolution` | 否 | `1K`、`2K`（默认）、`4K`（不区分大小写） |
+| `output_format` | 否 | `png`（默认）或 `jpeg` |
+| `expand_prompt` | 否 | `true` 或 `false` |
+| `seed` | 否 | 非负整数（`>= 0`） |
+
+```json
+{
+  "prompt": "阳光照射的清水混凝土画廊时尚画册人像，自然细腻肤质",
+  "image_urls": [
+    "https://example.com/jacket-ref.jpg"
+  ],
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "output_format": "png"
+}
+```
+
+提交到 `POST /api/v1/task/submit/minimax-h3-image`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 18
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 分辨率 | 基础每张积分 | 参考图附加费 |
+| --- | --- | --- |
+| 1K / 2K | 14 | 每张 `image_urls` +4 积分 |
+| 4K | 43 | 每张 `image_urls` +4 积分 |
+
+<Note>
+  总积分 = 基础分辨率积分 + `4 × image_urls.length`（例如 `2K` 搭配 1 张参考图为 14 + 4 = 18 积分）。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [MiniMax H3 Image API 参考](/zh/api-reference/endpoint/submit-minimax-h3-image)。

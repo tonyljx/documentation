@@ -1,0 +1,23 @@
+---
+title: "Submit Magi-2 task"
+description: "POST a Magi-2 1080p text, first/last-frame, or reference video task"
+openapi: "POST /api/v1/task/submit/magi-2"
+---
+
+## Submit task
+
+`prompt` is required (1–5,000 characters). Omit images for text-to-video (`aspect_ratio` cannot be `auto`), pass `first_frame_image` (with optional `last_frame_image`), or pass 1–5 public HTTP(S) `image_urls` (`21:9` is rejected when images are provided). `duration` is 4–30 seconds (default 5) at 1080p.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/magi-2 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Continuous tracking shot through a sunlit botanical greenhouse",
+    "aspect_ratio": "16:9",
+    "duration": 5
+  }'
+```
+
+The gateway charges 124 credits per second at 1080p. Read `/pricing` for the current amount.

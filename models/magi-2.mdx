@@ -1,0 +1,68 @@
+---
+title: "Magi-2"
+description: "Generate 4-30 second 1080p Magi-2 videos with audio from text, first/last frames, or up to 5 reference images"
+icon: "video"
+---
+
+## Magi-2
+
+Magi-2 is Sand.ai's long-horizon 1080p video generation model. Use `magi-2` for continuous shots from 4 up to 30 seconds via text-to-video, first/last-frame transitions, or multi-reference conditioning, with audio enabled by default.
+
+- **Text-to-video**: omit `first_frame_image`, `last_frame_image`, and `image_urls`; `aspect_ratio` defaults to `16:9` (`auto` is rejected without images).
+- **First / last frame**: pass `first_frame_image` (and optional `last_frame_image`); `aspect_ratio` defaults to `auto` (`21:9` is rejected when images are provided).
+- **Reference-to-video**: pass 1–5 public HTTP(S) URLs in `image_urls` (mutually exclusive with `first_frame_image` / `last_frame_image`); `aspect_ratio` defaults to `auto` (`21:9` is rejected).
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–5,000 characters |
+| `first_frame_image` | No | Public HTTP(S) URL for the start frame. Mutually exclusive with `image_urls` |
+| `last_frame_image` | No | Public HTTP(S) URL for the end frame. Requires `first_frame_image`; mutually exclusive with `image_urls` |
+| `image_urls` | No | 0–5 public HTTP(S) reference URLs. Mutually exclusive with `first_frame_image` / `last_frame_image` |
+| `aspect_ratio` | No | `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `21:9`, `auto`. Defaults to `16:9` without images and `auto` with images; `auto` is rejected without images, and `21:9` is rejected with images |
+| `duration` | No | Integer seconds from `4` to `30`, default `5` |
+| `generate_audio` | No | `true` (default) or `false`. Does not change per-second credits |
+| `seed` | No | Integer `0` or greater |
+
+Each request produces one 1080p video.
+
+```json
+{
+  "prompt": "Continuous single-take tracking shot following a cyclist down a coastal cliff road at sunset",
+  "aspect_ratio": "16:9",
+  "duration": 6,
+  "generate_audio": true
+}
+```
+
+Submit to `POST /api/v1/task/submit/magi-2`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "5a91e4c0-3b27-48d6-9e14-70c2f8a5b311",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/magi-2.mp4"],
+    "error": "",
+    "credits_deducted": 744
+  },
+  "request_id": "d204b8f1-6c39-4a72-8e15-19a7c3d0e412"
+}
+```
+
+### Pricing
+
+Magi-2 is billed at a flat per-second rate at 1080p. Input images and `generate_audio` do not change the price.
+
+| Resolution | Credits per second |
+| --- | --- |
+| 1080p | 124 |
+
+<Note>
+  Example: the default 5-second 1080p video costs 124 × 5 = 620 credits; a 6-second video costs 124 × 6 = 744 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Magi-2 API reference](/api-reference/endpoint/submit-magi-2) for the machine-readable Schema.

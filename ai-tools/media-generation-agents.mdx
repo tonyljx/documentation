@@ -100,7 +100,7 @@ These strict schemas prevent the agent from inventing fields. Omit optional fiel
 
 <AgentMediaRequestSchemas />
 
-The schemas above are the recommended general-purpose presets. Machine-readable request schemas for every publicly documented model are available in the API reference, including both Seedance models, Seedance 2.0 Mini, Kling AI, Kling v3, Kling v3 Omni, PixVerse V6, Grok Imagine Video 1.5, Gemini Omni Flash, Wan 2.6 Flash, Seedream 4/4.5, Seedream 5.0 Pro, all public Nano Banana variants, GPT Image 2, GPT Image 2.5, Qwen Image 2.0 / 2.0 Pro, and Suno, including every music action.
+The schemas above are the recommended general-purpose presets. Machine-readable request schemas for every publicly documented model are available in [OpenAPI JSON](https://docs.wizzx.ai/api-reference/openapi.json) and the API reference, covering all 72 public models across Google (Veo 3.1, Gemini Omni 1.2 Flash / Video / Flash, Nano Banana 2.1 / 2 / 2 Lite / Pro, Imagen 4), OpenAI (GPT Image 2 / 2.5 / 2.6), ByteDance (Seedance 2.5 / 2.0 / Pro Fast, Seedream 5.5 / 5.0 Pro / Lite / Flash / 4.x), Kuaishou (Kling v4 / Video O1 / v3 / v3 Omni / Kling AI, Kling v4 Image), Black Forest Labs (FLUX.3, FLUX.3 Klein, FLUX.2 Max, FLUX.3 Video), Alibaba (Qwen Image 3.0 / 2.0, Wan 3.0 / 2.7 / 2.6 Flash / 2.2 Speech-to-Video, HappyHorse 1.1, Z-Image Turbo), Midjourney, Ideogram (V3, Character), Recraft (Remove Background, Crisp Upscale), PixVerse (V6 Max, V6), MiniMax (H3, H3 Image, Hailuo 2.3), xAI (Grok Imagine Image 2.0, Grok Imagine Video 1.5), Vidu (Q4, Q3 Pro, Q3 Turbo), Lightricks (LTX 2.5 Pro / Fast), Tencent (Hunyuan Image 3.5), Skywork (SkyReels V4), Sand.ai (Magi-2), Muse (Muse Image, Muse Video), and Suno (including all 33 music actions).
 
 ### Parameter construction rules
 
@@ -111,7 +111,8 @@ The schemas above are the recommended general-purpose presets. Machine-readable 
 | Text-to-image | Use `gpt-image-2` without `image_urls`. |
 | Image editing | Use `gpt-image-2` with 1–10 public URLs in `image_urls`. |
 | Text-to-video | Set `type` to `text-to-video` and omit `image_urls`. |
-| First/last-frame video | Use two images only when that model Schema explicitly allows it—currently Veo, Seedance 2.0 Mini, Kling v3, Kling v3 Omni, and PixVerse V6 (5 or 8 seconds) image-to-video. Kling AI and Seedance Pro Fast accept exactly one image. |
+| First/last-frame video | Use `first_frame_image` / `last_frame_image` or two `image_urls` items only when that model's OpenAPI schema explicitly allows it (for example Seedance 2.5 / 2.0, Kling v4 / Video O1, Wan 3.0 / 2.7, Gemini Omni 1.2 Flash, SkyReels V4, Magi-2, Grok Imagine Video 1.5 at 480p/720p, or Veo / Seedance 2.0 Mini / Kling v3 / PixVerse V6 via `image_urls`). Never guess frame field names across models. |
+| Promptless utilities | `recraft-remove-background` and `recraft-crisp-upscale` accept `image_url` only and reject `prompt`. |
 | Veo reference video | Set `type` to `reference-to-video`, use 1–3 images and 8 seconds with `veo3_fast` or `veo3_lite` (16:9 or 9:16). `veo3_quality` does not support reference mode and accepts 6 or 8 seconds only. |
 | Music | Use `POST /api/v1/music/{action}`; `generate` creates songs. A generate task usually returns two tracks; return every track, not just the first. To build on a track (extend, cover, stems, download, and so on), pass the Wizzx `task_id` of a finished task and the track's `result.tracks[].index` as `audio_index`. Send only the fields the action accepts; others return 422. |
 | Unknown model | Open its API reference and construct a new payload; never mix fields from another model. |

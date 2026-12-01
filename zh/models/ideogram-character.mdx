@@ -1,0 +1,72 @@
+---
+title: "Ideogram Character"
+description: "基于单张人像参考图，使用 Ideogram Character 生成、重混或蒙版编辑角色一致画面"
+icon: "image"
+---
+
+## Ideogram Character
+
+Ideogram Character 仅需传入 1 张人物肖像参考图（`reference_image_urls`），即可在全新场景、服装与画风（`AUTO`、`REALISTIC` 或 `FICTION`）中保持稳定的面部特征与角色身份。
+
+与 [Ideogram V3](/zh/models/ideogram-v3) 相同，除直接生成外，也可传入 `image_url`（及可选 `strength`）进行构图重混，或传入 `image_url` + `mask_url`（不传 `strength`）进行蒙版局部编辑。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–5,000 个字符 |
+| `reference_image_urls` | 是 | 包含**恰好 1 个**公网 HTTP(S) 角色肖像参考图 URL 的数组 |
+| `rendering_speed` | 否 | `TURBO`、`BALANCED`（默认）、`QUALITY`（不区分大小写） |
+| `style` | 否 | `AUTO`（默认）、`REALISTIC`、`FICTION`（不区分大小写） |
+| `image_size` | 否 | `square`、`square_hd`（默认）、`portrait_4_3`、`portrait_16_9`、`landscape_4_3`、`landscape_16_9` |
+| `image_url` | 否 | 用于角色重混或蒙版编辑的公网 HTTP(S) 底图 URL |
+| `mask_url` | 否 | 公网 HTTP(S) 蒙版 URL；依赖 `image_url`，且不能与 `strength` 同时传入 |
+| `strength` | 否 | 重混强度浮点数 `0.01`–`1.0`；依赖 `image_url`，且不能与 `mask_url` 同时传入 |
+| `expand_prompt` | 否 | `true` 或 `false` |
+| `negative_prompt` | 否 | 最多 5,000 个字符 |
+| `seed` | 否 | 非负整数（`>= 0`） |
+
+```json
+{
+  "prompt": "角色身穿藏青色风衣在夜晚雨中的东京街头行走，电影感灯光",
+  "reference_image_urls": [
+    "https://example.com/character-portrait.jpg"
+  ],
+  "rendering_speed": "BALANCED",
+  "style": "REALISTIC",
+  "image_size": "landscape_16_9"
+}
+```
+
+提交到 `POST /api/v1/task/submit/ideogram-character`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 139
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 渲染速度 (`rendering_speed`) | 每张积分 |
+| --- | --- |
+| Turbo (`TURBO`) | 93 |
+| Balanced (`BALANCED`) | 139 |
+| Quality (`QUALITY`) | 185 |
+
+<Note>
+  每个请求生成一张图片。`style`、`image_size` 以及可选重混/蒙版输入不影响价格。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Ideogram Character API 参考](/zh/api-reference/endpoint/submit-ideogram-character)。

@@ -1,0 +1,72 @@
+---
+title: "Seedance 2.0 Fast"
+description: "使用 Seedance 2.0 Fast 从文本、首尾帧或多参考素材快速生成 4–15 秒、480p 或 720p 有声视频"
+icon: "video"
+---
+
+## Seedance 2.0 Fast
+
+Seedance 2.0 Fast 是字节跳动 Seedance 2.0 的高吞吐、低成本版本。`seedance-2.0-fast` 保留了完整的多模态控制能力（文生视频、首尾帧、最多 9 张参考图、最多 3 段参考音频），输出 480p 或 720p，时长 4–15 秒。
+
+- **文生视频**：省略 `first_frame_image`、`last_frame_image` 与 `reference_image_urls`。
+- **首尾帧控制**：传 `first_frame_image`，可搭配 `last_frame_image`。
+- **多参考生成**：在 `reference_image_urls` 中传入 1–9 个公网 HTTP(S) 图片 URL（与 `first_frame_image` 互斥），并可搭配最多 3 个 `reference_audio_urls`。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，3–20,000 个字符 |
+| `first_frame_image` | 否 | 首帧公网 HTTP(S) URL；与 `reference_image_urls` 互斥 |
+| `last_frame_image` | 否 | 尾帧公网 HTTP(S) URL；依赖 `first_frame_image` |
+| `reference_image_urls` | 否 | 0–9 个公网 HTTP(S) 参考图 URL；与 `first_frame_image` 互斥 |
+| `reference_audio_urls` | 否 | 0–3 个公网 HTTP(S) 参考音频 URL |
+| `aspect_ratio` | 否 | `16:9`（默认）、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`、`adaptive` |
+| `resolution` | 否 | `480p` 或 `720p`（默认） |
+| `duration` | 否 | `4`–`15` 的整数秒，默认 `5` |
+| `generate_audio` | 否 | `true`（默认）或 `false`，不影响每秒积分 |
+
+每个请求生成一个视频。如需 1080p 或 4K 输出，请使用 [Seedance 2.0](/zh/models/seedance-2-0)。
+
+```json
+{
+  "prompt": "温暖橱窗灯光下，街舞舞者在潮湿路面上旋转，充满活力的手持镜头",
+  "first_frame_image": "https://example.com/dancer-start.jpg",
+  "aspect_ratio": "9:16",
+  "resolution": "720p",
+  "duration": 5,
+  "generate_audio": true
+}
+```
+
+提交到 `POST /api/v1/task/submit/seedance-2.0-fast`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "7d10e4b9-2a61-4c38-8f05-9b42c1d7e317",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/seedance-2-0-fast.mp4"],
+    "error": "",
+    "credits_deducted": 955
+  },
+  "request_id": "4e82a9c0-73d1-4b64-9a12-8c50f2e1d418"
+}
+```
+
+### 计费
+
+Seedance 2.0 Fast 按秒计费，单价由 `resolution` 决定；参考素材与 `generate_audio` 不影响价格。
+
+| 分辨率 | 积分/秒 |
+| --- | --- |
+| 480p | 91 |
+| 720p | 191 |
+
+<Note>
+  示例：默认 5 秒 720p 视频消耗 191 × 5 = 955 积分；5 秒 480p 视频消耗 91 × 5 = 455 积分。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Seedance 2.0 Fast API 参考](/zh/api-reference/endpoint/submit-seedance-2-0-fast)。

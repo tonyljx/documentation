@@ -1,0 +1,21 @@
+---
+title: "提交 Recraft Remove Background 任务"
+description: "POST Recraft Remove Background 去背景任务"
+openapi: "POST /api/v1/task/submit/recraft-remove-background"
+---
+
+## 提交任务
+
+`image_url`（公网 HTTP(S) URL）必填。该端点为免提示词工具，不接受 `prompt`。每个被接受的请求输出一张去背景图片。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/recraft-remove-background \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "image_url": "https://example.com/sneaker-photo.jpg"
+  }'
+```
+
+网关按每次请求固定 8 积分计费。具体积分以 `/pricing` 为准。 完整参数说明请查看 [Recraft Remove Background 模型指南](/zh/models/recraft-remove-background)。

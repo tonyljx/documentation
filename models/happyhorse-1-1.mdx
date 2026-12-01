@@ -1,0 +1,54 @@
+---
+title: "HappyHorse 1.1"
+description: "Generate 3-15 second HappyHorse 1.1 videos at 720p or 1080p from text, a starting frame, or up to 9 reference images"
+icon: "video"
+---
+
+## HappyHorse 1.1
+
+HappyHorse 1.1 (`happyhorse-1.1`) is Alibaba's expressive cinematic video model supporting text-to-video, single-image animation, and up to 9-image multi-reference video generation across 9 aspect ratios (including ultrawide `21:9` and vertical `9:21`) from 3 to 15 seconds.
+
+- **Text-to-video**: omit both `image_url` and `reference_image_urls`.
+- **Image-to-video**: pass `image_url` to animate a starting frame (output aspect ratio follows the input image).
+- **Reference-to-video**: pass 1–9 URLs in `reference_image_urls` (mutually exclusive with `image_url`) to fuse characters, props, and scenes.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, at most 2,500 characters |
+| `image_url` | No | Public HTTP(S) first-frame image URL. Mutually exclusive with `reference_image_urls` |
+| `reference_image_urls` | No | 1–9 public HTTP(S) reference image URLs. Mutually exclusive with `image_url` |
+| `aspect_ratio` | No | `16:9` (default), `9:16`, `1:1`, `4:3`, `3:4`, `4:5`, `5:4`, `21:9`, `9:21`. Ignored when `image_url` is set |
+| `resolution` | No | `720p` (default) or `1080p` |
+| `duration` | No | Integer seconds from `3` to `15`, default `5` |
+
+Each request produces one video. Reference images are not billed extra.
+
+```json
+{
+  "prompt": "A cyclist rides along a coastal cliff road at golden hour, ocean spray catching the sunlight",
+  "reference_image_urls": [
+    "https://example.com/cyclist.jpg",
+    "https://example.com/coastal-road.jpg"
+  ],
+  "aspect_ratio": "21:9",
+  "resolution": "1080p",
+  "duration": 6
+}
+```
+
+Submit to `POST /api/v1/task/submit/happyhorse-1.1`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+### Pricing
+
+| Resolution | Credits per second |
+| --- | --- |
+| 720p | 174 |
+| 1080p | 224 |
+
+<Note>
+  Example: a 5-second 720p video costs 174 × 5 = 870 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [HappyHorse 1.1 API reference](/api-reference/endpoint/submit-happyhorse-1-1) for the machine-readable Schema.

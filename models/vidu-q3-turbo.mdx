@@ -1,0 +1,52 @@
+---
+title: "Vidu Q3 Turbo"
+description: "Generate fast, low-cost 1-16 second Vidu Q3 Turbo videos with audio from text or first/last frames at 540p, 720p, or 1080p"
+icon: "video"
+---
+
+## Vidu Q3 Turbo
+
+Vidu Q3 Turbo (`vidu-q3-turbo`) is the high-speed, cost-efficient tier of Vidu's Q3 family, sharing the exact same request contract as [Vidu Q3 Pro](/models/vidu-q3-pro) across 1–16 second durations and 540p/720p/1080p resolutions with native audio included.
+
+- **Text-to-video**: omit `image_urls` and choose `aspect_ratio`.
+- **Image-to-video**: pass 1 URL in `image_urls` for a starting frame, or 2 URLs for a first-to-last frame transition. Omit `aspect_ratio` when `image_urls` is provided.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, at most 5,000 characters |
+| `image_urls` | No | 1–2 public HTTP(S) image URLs (`1` = first frame, `2` = first and last frame) |
+| `aspect_ratio` | No | `16:9` (default), `9:16`, `4:3`, `3:4`, `1:1`. Text-to-video only; must be omitted when `image_urls` is non-empty |
+| `resolution` | No | `540p`, `720p` (default), or `1080p` |
+| `duration` | No | Integer seconds from `1` to `16`, default `5` |
+| `generate_audio` | No | `true` (default) or `false`. Does not change the price |
+| `seed` | No | Integer `0` or greater |
+
+Each request produces one video.
+
+```json
+{
+  "prompt": "An espresso shot pouring into a warm ceramic cup in close-up, rich crema swirling",
+  "aspect_ratio": "9:16",
+  "resolution": "720p",
+  "duration": 5,
+  "generate_audio": true
+}
+```
+
+Submit to `POST /api/v1/task/submit/vidu-q3-turbo`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+### Pricing
+
+| Resolution | Credits per second |
+| --- | --- |
+| 540p | 54 |
+| 720p | 93 |
+| 1080p | 100 |
+
+<Note>
+  Example: a 5-second 720p video costs 93 × 5 = 465 credits, with or without audio. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Vidu Q3 Turbo API reference](/api-reference/endpoint/submit-vidu-q3-turbo) for the machine-readable Schema.

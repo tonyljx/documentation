@@ -1,0 +1,24 @@
+---
+title: "提交 Wan 2.7 Image 任务"
+description: "POST 阿里巴巴 Wan 2.7 Image 图像生成或多参考图编辑任务"
+openapi: "POST /api/v1/task/submit/wan-2.7-image"
+---
+
+## 提交任务
+
+`prompt` 必填。文生图时省略 `image_urls`；多参考图编辑时最多传入 9 个公网 HTTP(S) 图片 URL。`resolution` 可选 `1K` 或 `2K`（默认）。每个被接受的请求生成一张图片。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/wan-2.7-image \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "雨夜积水倒映出的赛博朋克有轨电车站台，电影感构图",
+    "aspect_ratio": "16:9",
+    "resolution": "2K",
+    "thinking_mode": true
+  }'
+```
+
+网关对 `1K` 与 `2K` 统一按每张 34 积分计费，参考图不影响价格。具体积分以 `/pricing` 为准。 完整参数说明请查看 [Wan 2.7 Image 模型指南](/zh/models/wan-2-7-image)。

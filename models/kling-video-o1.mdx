@@ -1,0 +1,72 @@
+---
+title: "Kling Video O1"
+description: "Generate 5 or 10 second Kling Video O1 clips at 720p or 1080p from text, first/last frames, or up to 7 reference images"
+icon: "video"
+---
+
+## Kling Video O1
+
+Kling Video O1 is Kuaishou's unified reasoning-driven video model for compositional consistency. Use `kling-video-o1` for 5- or 10-second clips at 720p or 1080p from text, first/last frames, or up to 7 subject/scene reference images.
+
+- **Text-to-video**: omit `first_frame_image`, `last_frame_image`, and `reference_image_urls`.
+- **First / last frame**: pass `first_frame_image`, with optional `last_frame_image`.
+- **Reference-to-video**: pass 1–7 public HTTP(S) URLs in `reference_image_urls` (mutually exclusive with `first_frame_image` and `last_frame_image`).
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–2,500 characters |
+| `first_frame_image` | No | Public HTTP(S) URL for the start frame. Mutually exclusive with `reference_image_urls` |
+| `last_frame_image` | No | Public HTTP(S) URL for the end frame; requires `first_frame_image` |
+| `reference_image_urls` | No | 0–7 public HTTP(S) reference image URLs. Mutually exclusive with `first_frame_image` / `last_frame_image` |
+| `aspect_ratio` | No | `16:9` (default), `9:16`, `1:1` |
+| `resolution` | No | `720p` (default) or `1080p` |
+| `duration` | No | `5` (default) or `10` seconds |
+
+Each request produces one video.
+
+```json
+{
+  "prompt": "Combine the character and vintage camera from the references in a sunlit rooftop portrait shot",
+  "reference_image_urls": [
+    "https://example.com/character.jpg",
+    "https://example.com/vintage-camera.jpg"
+  ],
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "duration": 5
+}
+```
+
+Submit to `POST /api/v1/task/submit/kling-video-o1`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4e91a2d0-7c35-4b18-9d02-8f63c1b4e327",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/kling-video-o1.mp4"],
+    "error": "",
+    "credits_deducted": 865
+  },
+  "request_id": "1b50c8f4-2e71-4a90-8c36-6d29f4a1e428"
+}
+```
+
+### Pricing
+
+Kling Video O1 is billed per second by `resolution`. Frame and reference images do not change the price.
+
+| Resolution | Credits per second |
+| --- | --- |
+| 720p | 130 |
+| 1080p | 173 |
+
+<Note>
+  Example: the default 5-second 720p video costs 130 × 5 = 650 credits; a 5-second 1080p video costs 173 × 5 = 865 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Kling Video O1 API reference](/api-reference/endpoint/submit-kling-video-o1) for the machine-readable Schema.

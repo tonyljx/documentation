@@ -1,24 +1,26 @@
 ---
 title: "Grok Imagine Video 1.5"
-description: "Generate 6-15 second Grok Imagine Video 1.5 clips from text or up to 7 reference images at 480p or 720p"
+description: "Generate 6-15 second Grok Imagine Video 1.5 clips from text, first/last frames, or up to 7 reference images at 480p, 720p, or 1080p"
 icon: "video"
 ---
 
 ## Grok Imagine Video 1.5
 
-Grok Imagine Video 1.5 is xAI's video generation model. Use `grok-imagine-video-1.5` for text-to-video or image-to-video with 1–7 reference images, at 480p or 720p, from 6 to 15 seconds.
+Grok Imagine Video 1.5 is xAI's video generation model. Use `grok-imagine-video-1.5` for text-to-video, first-frame / first-and-last-frame transitions, or reference image-to-video with 1–7 reference images, at 480p, 720p, or 1080p, from 6 to 15 seconds.
 
-`type` is optional. When omitted, a request without `image_urls` runs as `text-to-video` and a request with images runs as `image-to-video`.
+`type` is optional. When omitted, a request without images runs as `text-to-video`, and a request with `first_frame_image` or `image_urls` runs as `image-to-video`.
 
 ### Request parameters
 
 | Parameter | Required | Accepted values |
 | --- | --- | --- |
 | `prompt` | Yes | Non-blank text |
-| `type` | No | `text-to-video` or `image-to-video`; inferred from `image_urls` when omitted |
-| `image_urls` | For `image-to-video` | 1–7 public HTTP(S) URLs. Base64 and data URIs are rejected. Not allowed for `text-to-video` |
-| `aspect_ratio` | No | `16:9` (default), `9:16`, `1:1`, `3:2`, `2:3`. With reference images, the output follows the reference image's ratio |
-| `resolution` | No | `480p` or `720p` (default), lowercase |
+| `type` | No | `text-to-video` or `image-to-video`; inferred from image inputs when omitted |
+| `first_frame_image` | No | Public HTTP(S) URL for the start frame. Mutually exclusive with `image_urls` |
+| `last_frame_image` | No | Public HTTP(S) URL for the end frame. Requires `first_frame_image`; mutually exclusive with `image_urls`; rejected at `1080p` |
+| `image_urls` | No | 1–7 public HTTP(S) reference URLs (base64 and data URIs rejected). Mutually exclusive with `first_frame_image` / `last_frame_image`; not allowed on `text-to-video` or at `1080p` |
+| `aspect_ratio` | No | `16:9` (default), `9:16`, `1:1`, `3:2`, `2:3`. With input images, the output follows the input image's ratio |
+| `resolution` | No | `480p`, `720p` (default), or `1080p` (lowercase). At `1080p`, only pure text-to-video or `first_frame_image` alone is accepted |
 | `duration` | No | Integer seconds from `6` to `15`, default `6` |
 
 Each request produces one video.
@@ -26,10 +28,8 @@ Each request produces one video.
 ```json
 {
   "prompt": "Bring the scene to life with natural motion and drifting clouds",
-  "type": "image-to-video",
-  "image_urls": ["https://example.com/start.png"],
-  "aspect_ratio": "16:9",
-  "resolution": "720p",
+  "first_frame_image": "https://example.com/start.png",
+  "resolution": "1080p",
   "duration": 10
 }
 ```
@@ -38,15 +38,16 @@ Submit to `POST /api/v1/task/submit/grok-imagine-video-1.5`. Save the returned `
 
 ### Pricing
 
-Grok Imagine Video 1.5 is billed per second by resolution. Reference images are not billed.
+Grok Imagine Video 1.5 is billed per second by resolution. Input images are not billed separately.
 
 | Resolution | Credits per second |
 | --- | --- |
 | 480p | 20 |
 | 720p | 37 |
+| 1080p | 68 |
 
 <Note>
-  Example: the default 6-second 720p video costs 37 × 6 = 222 credits. `/pricing` remains the current source of truth.
+  Example: the default 6-second 720p video costs 37 × 6 = 222 credits; a 6-second 1080p video costs 68 × 6 = 408 credits. `/pricing` remains the current source of truth.
 </Note>
 
 See the [Grok Imagine Video 1.5 API reference](/api-reference/endpoint/submit-grok-imagine-video-1-5) for the machine-readable Schema.

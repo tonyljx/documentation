@@ -6,7 +6,7 @@ description: "Wizzx AI API credit pricing and current model tiers"
 ## Credits System
 
 Wizzx uses a credit-based pricing system:
-- **1000 credits = $1 USD**
+- **1,000 credits = 1 USD**
 - An accepted submission reserves credits. Successful tasks confirm the charge; failed tasks are refunded; `REVIEW_REQUIRED` tasks remain reserved for reconciliation.
 
 <Note>
@@ -17,162 +17,128 @@ Wizzx uses a credit-based pricing system:
 
 | Model | Credits | Unit |
 |-------|---------|------|
-| **Nano Banana Pro** (1K/2K) | 108 | per image |
-| **Nano Banana Pro** (4K) | 144 | per image |
-| **Nano Banana** | 24 | per image |
-| **Nano Banana 2** (1K) | 48 | per image |
-| **Nano Banana 2** (2K) | 72 | per image |
-| **Nano Banana 2** (4K) | 108 | per image |
-| **Nano Banana 2 Lite** | 24 | per image |
-| **GPT Image 2** | 9 | per request, one image |
-| **GPT Image 2.5** (1K) | 15 | per image |
-| **GPT Image 2.5** (2K) | 24 | per image |
-| **GPT Image 2.5** (4K) | 35 | per image |
-| **Seedream 4.0** | 30 | per generated image |
-| **Seedream 4.5** | 40 | per generated image |
-| **Seedream 5.0 Pro** (1K/1.5K) | 44 | per image |
-| **Seedream 5.0 Pro** (2K) | 89 | per image |
-| **Qwen Image 2.0** (1K/2K) | 31 | per image |
-| **Qwen Image 2.0 Pro** (1K/2K) | 74 | per image |
+| **Nano Banana 2.1** (`nano-banana-2.1`, 1K / 2K / 4K) | 19 / 22 / 28 | per image |
+| **Nano Banana 2** (`nano-banana-2`, 1K / 2K / 4K) | 48 / 72 / 108 | per image |
+| **Nano Banana 2 Lite** (`nano-banana-2-lite`) | 24 | per image |
+| **Nano Banana Pro** (`nano-banana-pro`, 1K–2K / 4K) | 108 / 144 | per image |
+| **Nano Banana** (`nano-banana`) | 24 | per image |
+| **Imagen 4** (`imagen-4`, Fast / Standard / Ultra) | 31 / 62 / 93 | per image |
+| **GPT Image 2.6** (`gpt-image-2.6`, 1K / 2K / 4K) | 14 / 47 / 62 | per image |
+| **GPT Image 2.5** (`gpt-image-2.5`, 1K / 2K / 4K) | 14 / 47 / 62 | per image |
+| **GPT Image 2** (`gpt-image-2`, 1K / 2K / 4K) | 9 / 24 / 34 | per request (1 image) |
+| **Grok Imagine Image 2.0** (`grok-imagine-image-2`) | 29 | per image |
+| **Midjourney** (`midjourney`, Relax / Fast / Turbo) | 70 / 85 / 154 | per request (up to 4 images) |
+| **FLUX.3** (`flux-3-image`, 768sq / 1K / 1.5K / 2K / 4K) | 51 / 60 / 87 / 124 / 748 | per image |
+| **FLUX.3 Klein** (`flux-3-klein`, 768sq / 1K / 1.5K / 2K / 4K) | 10 / 12 / 14 / 18 / 45 | per image |
+| **FLUX.2 Max** (`flux-2-max`, 1MP / 2MP / 3MP / 4MP) | 87 / 124 / 160 / 197 | per image |
+| **Seedream 5.5** (`seedream-5.5`, 1K–1.5K / 2K / 3K) | 28 / 49 / 110 (+12/ref) | per image |
+| **Seedream 5.0 Pro** (`seedream-5-pro`, 1K–1.5K / 2K) | 54 / 108 | per image |
+| **Seedream 5.0 Lite** (`seedream-5-lite`, 2K / 3K / 4K) | 44 | per image |
+| **Seedream 5.0 Flash** (`seedream-5-flash`, 1K / 1.5K / 2K) | 25 | per image |
+| **Seedream 4.0** (`seedream-4`) | 30 | per generated image |
+| **Seedream 4.5** (`seedream-4.5`) | 40 | per generated image |
+| **Qwen Image 3.0** (`qwen-image-3.0`, 1K / 2K) | 30 | per image |
+| **Qwen Image 3.0 Pro** (`qwen-image-3.0-pro`, 1K / 2K) | 44 / 88 | per image |
+| **Qwen Image 2.0** (`qwen-image-2.0`, 1K / 2K) | 31 | per image |
+| **Qwen Image 2.0 Pro** (`qwen-image-2.0-pro`, 1K / 2K) | 74 | per image |
+| **Wan 2.7 Image** (`wan-2.7-image`, 1K / 2K) | 34 | per image |
+| **Wan 2.7 Image Pro** (`wan-2.7-image-pro`, 1K / 2K / 4K) | 84 | per image |
+| **Z-Image Turbo** (`z-image-turbo`) | 6 | per image |
+| **Ideogram V3** (`ideogram-v3`, Turbo / Balanced / Quality) | 27 / 54 / 77 | per image |
+| **Ideogram Character** (`ideogram-character`, Turbo / Balanced / Quality) | 93 / 139 / 185 | per image |
+| **Recraft Remove Background** (`recraft-remove-background`) | 8 | per request |
+| **Recraft Crisp Upscale** (`recraft-crisp-upscale`) | 4 | per request |
+| **Kling v4 Image** (`kling-v4-image`, 2K / 4K / 8K) | 87 / 131 / 218 (+4/ref) | per image |
+| **MiniMax H3 Image** (`minimax-h3-image`, 1K–2K / 4K) | 14 / 43 (+4/ref) | per image |
+| **Hunyuan Image 3.5** (`hunyuan-image-3.5`, 1K / 2K / 4K) | 30 / 30 / 40 | per image |
+| **Muse Image** (`muse-image`) | 8 | per image |
 
 <Note>
-  Seedream 4.0 and 4.5 are billed per generated image: `batch_size` is pre-authorized and the difference is refunded after settlement. Input reference images are not billed.
+  **Reference image surcharges**: **Kling v4 Image** and **MiniMax H3 Image** add `+4` credits per item in `image_urls`, and **Seedream 5.5** adds `+12` credits per item in `image_urls`. Every other public image model includes supported reference images at no extra fee.
 
-  GPT Image 2.5 bills by `resolution`; `version` (`flare` or `sunburst`) and reference images do not change the price.
-
-  Seedream 5.0 Pro produces one image per request and bills by `resolution`; 1.5K costs the same as 1K, and the single reference image is not billed.
-
-  Qwen Image 2.0 and 2.0 Pro charge the same for 1K and 2K; reference images are not billed.
+  **Seedream 4.0 and 4.5** pre-authorize `batch_size` and refund any unused slots after settlement.
 </Note>
 
 ## Video Generation
 
-Video billing depends on the model. Veo 3.1 and Gemini Omni Flash are fixed per generated video; the other listed video models bill per second.
+Video billing depends on the model: **Veo 3.1**, **Gemini Omni Flash**, **Gemini Omni Video**, and **Hailuo 2.3** bill a fixed amount per video, while all other public video models bill per second (`credits/s × duration`).
 
 <Warning>
-  Current gateway limitation: Seedance Pro Fast reaches its 480p default only when `resolution` is omitted. The 480p catalog tier remains listed for pricing transparency while the backend binding is being corrected.
+  Current gateway limitation: Seedance Pro Fast reaches its 480p default only when `resolution` is omitted.
 </Warning>
 
-### Veo
+### Google Veo & Gemini Omni
 
-| Model | 720p | 1080p | 4K | Unit |
-|-------|------|-------|----|------|
-| **Veo 3.1 Fast** | 360 | 390 | 1080 | per video |
-| **Veo 3.1 Lite** | 180 | 210 | 900 | per video |
-| **Veo 3.1 Quality** | 1924 | 1924 | 2885 | per video |
+| Model | Tiers & Credits | Unit |
+|-------|-----------------|------|
+| **Veo 3.1 Lite** (`veo3`, `veo3_lite`) | 720p: 180 · 1080p: 210 · 4K: 900 | per video (4/6/8s) |
+| **Veo 3.1 Fast** (`veo3`, `veo3_fast`) | 720p: 360 · 1080p: 390 · 4K: 1,080 | per video (4/6/8s) |
+| **Veo 3.1 Quality** (`veo3`, `veo3_quality`) | 720p: 1,924 · 1080p: 1,924 · 4K: 2,885 | per video (6/8s) |
+| **Gemini Omni 1.2 Flash** (`gemini-omni-1.2-flash`) | 360p: 31 · 720p: 70 · 1080p: 77 · 4K: 170 | credits/s (3–15s) |
+| **Gemini Omni Video** (`gemini-omni-video`) | 720p/1080p (4/6/8/10s): 485 / 647 / 808 / 970 · 4K (4/6/8/10s): 1,131 / 1,293 / 1,454 / 1,616 | per video |
+| **Gemini Omni Flash** (`gemini-omni-flash`) | 720p/1080p (4/6/8/10s): 485 / 647 / 808 / 970 · 4K (4/6/8/10s): 1,131 / 1,293 / 1,454 / 1,616 | per video |
 
-Duration does not change the Veo price. Fast and Lite support 4, 6, or 8 seconds; Quality supports 6 or 8 seconds. Prices use `1000 credits = $1`; check `GET /pricing` before submission.
+### ByteDance Seedance
 
-### Seedance Pro Fast
+| Model | 480p | 720p | 1080p | 4K | Duration |
+|-------|------|------|-------|----|----------|
+| **Seedance 2.5** (`seedance-2.5`) | 216 cr/s | 485 cr/s | 1,216 cr/s | 1,931 cr/s | 4–30s |
+| **Seedance 2.5 Flash** (`seedance-2.5-flash`) | 143 cr/s | 316 cr/s | – | – | 4–30s |
+| **Seedance 2.0** (`seedance-2.0`) | 147 cr/s | 316 cr/s | 785 cr/s | 1,600 cr/s | 4–15s |
+| **Seedance 2.0 Fast** (`seedance-2.0-fast`) | 91 cr/s | 191 cr/s | – | – | 4–15s |
+| **Seedance 2.0 Mini** (`seedance-2.0-mini`) | 30 cr/s | 64 cr/s | – | – | 4–15s |
+| **Seedance Pro Fast** (`seedance-pro-fast`) | 10 cr/s | 20 cr/s | 50 cr/s | – | 5 or 10s |
 
-| Resolution | Credits/second | Official Price | Savings |
-|------------|----------------|----------------|---------|
-| 480p | 10 | $0.015/s | 33% |
-| 720p | 20 | $0.025/s | 20% |
-| 1080p | 50 | $0.06/s | 17% |
+Audio is included at no extra per-second fee on Seedance 2.x models.
 
-**Example costs:**
-| Resolution | 5s video | 10s video |
-|------------|----------|-----------|
-| 480p | 50 credits | 100 credits |
-| 720p | 100 credits | 200 credits |
-| 1080p | 250 credits | 500 credits |
+### Kuaishou Kling
 
-### Kling AI
+| Model | Tiers & Credits/second | Duration |
+|-------|------------------------|----------|
+| **Kling v4** (`kling-v4`) | 720p SDR: 220 · 1080p SDR: 327 · 1080p HDR: 393 · 4K SDR: 762 · 4K HDR: 870 | 3–30s |
+| **Kling v4 Flash** (`kling-v4-flash`) | 720p: 132 | 3–20s |
+| **Kling Video O1** (`kling-video-o1`) | 720p: 130 · 1080p: 173 | 5 or 10s |
+| **Kling v3** (`kling-v3`) | 720p silent/audio: 130 / 194 · 1080p silent/audio: 173 / 259 | 3–15s |
+| **Kling v3 Omni** (`kling-v3-omni`) | 720p silent/audio: 130 / 173 · 1080p silent/audio: 173 / 216 | 3–15s |
+| **Kling AI** (`kling-ai`, V1.6 / V2.1) | std: 46 · pro: 92 | 5 or 10s |
+| **Kling AI** (`kling-ai`, V2.1 Master) | pro: 240 | 5 or 10s |
+| **Kling AI** (`kling-ai`, V2.5 Turbo) | std: 36 · pro: 65 | 5 or 10s |
+| **Kling AI** (`kling-ai`, V2.6) | pro silent: 65 · pro audio: 130 | 5 or 10s |
 
-#### Kling 1.6 / 2.1
+### PixVerse
 
-| Mode | Credits/second | USD/second | Official | Savings |
-|------|----------------|------------|----------|---------|
-| std | 46 | $0.046 | $0.05/s | 8% |
-| pro | 92 | $0.092 | $0.10/s | 8% |
+| Model | 360p (silent / audio) | 540p (silent / audio) | 720p (silent / audio) | 1080p (silent / audio) |
+|-------|-----------------------|-----------------------|-----------------------|------------------------|
+| **PixVerse V6 Max** (`pixverse-v6-max`) | 42 / 62 cr/s | 62 / 76 cr/s | 76 / 104 cr/s | 151 / 191 cr/s |
+| **PixVerse V6** (`pixverse-v6`) | 31 / 47 cr/s | 47 / 62 cr/s | 62 / 77 cr/s | 124 / 154 cr/s |
 
-#### Kling 2.1 Master
+### Alibaba Wan & HappyHorse
 
-| Mode | Credits/second | USD/second | Official | Savings |
-|------|----------------|------------|----------|---------|
-| pro | 240 | $0.24 | $0.28/s | 10% |
+| Model | Tiers & Credits/second | Duration |
+|-------|------------------------|----------|
+| **Wan 3.0** (`wan-3.0`) | 480p: 65 · 720p: 129 · 1080p: 257 | 2–30s |
+| **Wan 3.0 Prime** (`wan-3.0-prime`) | 480p: 97 · 720p: 194 · 1080p: 388 | 2–30s |
+| **Wan 2.7** (`wan-2.7`) | 720p: 124 · 1080p: 185 | 2–15s |
+| **Wan 2.6 Flash** (`wan-2.6-flash`) | 720p: 33 · 1080p: 54 | 2–15s |
+| **Wan 2.2 Speech-to-Video** (`wan-2.2-speech-to-video`) | 480p: 93 · 580p: 139 · 720p: 185 | 3–7s |
+| **HappyHorse 1.1** (`happyhorse-1.1`) | 720p: 174 · 1080p: 224 | 3–15s |
 
-#### Kling 2.5 Turbo
+### Vidu, MiniMax, xAI, FLUX, LTX & More
 
-| Mode | Credits/second | USD/second | Official | Savings |
-|------|----------------|------------|----------|---------|
-| std | 36 | $0.036 | $0.04/s | 10% |
-| pro | 65 | $0.065 | $0.07/s | 7% |
-
-#### Kling 2.6
-
-| Mode | Credits/second | USD/second | Official | Savings |
-|------|----------------|------------|----------|---------|
-| pro (no audio) | 65 | $0.065 | $0.07/s | 7% |
-| pro (with audio) | 130 | $0.13 | $0.14/s | 7% |
-
-**Example costs (Kling 1.6/2.1):**
-- 5s video, std mode: 46 × 5 = 230 credits ($0.23)
-- 10s video, pro mode: 92 × 10 = 920 credits ($0.92)
-
-### Kling v3 and Kling v3 Omni
-
-Billed per second by resolution and audio. Duration is 3–15 seconds.
-
-| Model | Resolution | Silent (credits/s) | With audio (credits/s) |
-|-------|------------|--------------------|------------------------|
-| **Kling v3** | 720p | 130 | 194 |
-| **Kling v3** | 1080p | 173 | 259 |
-| **Kling v3 Omni** | 720p | 130 | 173 |
-| **Kling v3 Omni** | 1080p | 173 | 216 |
-
-Kling v3 Omni reference images are not billed.
-
-### Seedance 2.0 Mini
-
-| Resolution | Credits/second |
-|------------|----------------|
-| 480p | 21 |
-| 720p | 44 |
-
-Duration is 4–15 seconds. Audio is generated by default and does not change the price.
-
-### PixVerse V6
-
-| Resolution | Silent (credits/s) | With audio (credits/s) |
-|------------|--------------------|------------------------|
-| 360p | 31 | 47 |
-| 540p | 47 | 62 |
-| 720p | 62 | 77 |
-| 1080p | 124 | 154 |
-
-Duration is 1–15 seconds; the default is 540p without audio.
-
-### Grok Imagine Video 1.5
-
-| Resolution | Credits/second |
-|------------|----------------|
-| 480p | 20 |
-| 720p | 37 |
-
-Duration is 6–15 seconds (default 6). Reference images are not billed.
-
-### Gemini Omni Flash
-
-Fixed price per video by resolution and duration:
-
-| Resolution | 4s | 6s | 8s | 10s |
-|------------|----|----|----|-----|
-| 720p | 481 | 577 | 674 | 770 |
-| 1080p | 481 | 577 | 674 | 770 |
-| 4K | 1443 | 1539 | 1635 | 1731 |
-
-Reference images are not billed.
-
-### Wan 2.6 Flash
-
-| Resolution | Credits/second |
-|------------|----------------|
-| 720p | 33 |
-| 1080p | 54 |
-
-Image-to-video only, silent output, 2–15 seconds.
+| Model | Tiers & Credits | Unit |
+|-------|-----------------|------|
+| **Vidu Q4** (`vidu-q4`) | 540p: 56 · 720p: 117 · 1080p: 148 · 2K: 234 · 4K: 480 | credits/s (3–16s) |
+| **Vidu Q3 Pro** (`vidu-q3-pro`) | 540p: 108 · 720p: 231 · 1080p: 247 | credits/s (1–16s) |
+| **Vidu Q3 Turbo** (`vidu-q3-turbo`) | 540p: 54 · 720p: 93 · 1080p: 100 | credits/s (1–16s) |
+| **MiniMax H3** (`minimax-h3`) | 768p: 62 · 2K: 100 | credits/s (4–15s) |
+| **Hailuo 2.3** (`hailuo-2.3`) | Standard (768p 6s / 768p 10s / 1080p 6s): 231 / 385 / 385 · Pro (768p 6s / 768p 10s / 1080p 6s): 347 / 693 / 616 | per video |
+| **Grok Imagine Video 1.5** (`grok-imagine-video-1.5`) | 480p: 20 · 720p: 37 · 1080p: 68 | credits/s (6–15s) |
+| **FLUX.3 Video** (`flux-3-video`) | Draft (720p): 93 · HD (720p): 231 · FHD (1080p): 370 | credits/s (5–20s) |
+| **LTX 2.5 Pro** (`ltx-2.5-pro`) | 720p: 111 · 1080p: 157 | credits/s (6/8/10s) |
+| **LTX 2.5 Fast** (`ltx-2.5-fast`) | 720p: 84 · 1080p: 120 · 1440p: 176 | credits/s (6–20s) |
+| **Magi-2** (`magi-2`) | 1080p: 124 | credits/s (4–30s) |
+| **SkyReels V4** (`skyreels-v4`) | Fast (480p / 720p / 1080p): 124 / 170 / 424 · Standard (480p / 720p / 1080p): 170 / 216 / 539 | credits/s (3–15s) |
+| **Muse Video** (`muse-video`) | 720p: 5 | credits/s (2–10s) |
 
 ## Audio Generation
 
@@ -201,10 +167,6 @@ Suno is billed per call of each [music action](/api-reference/endpoint/submit-mu
 ## Cost Calculator
 
 To calculate your cost:
-1. Find the credits for your model and parameters above
-2. Multiply by usage (e.g., seconds for video)
-3. Divide by 1000 to get USD cost
-
-**Example:** Generate a 10-second 720p video with Seedance Pro Fast
-- Credits: 20 credits/s × 10s = 200 credits
-- Cost: 200 ÷ 1000 = $0.20
+1. Find the credits for your model and parameters above (or read `GET /pricing`)
+2. Multiply by usage (such as seconds for per-second video models) plus any reference-image surcharge
+3. Divide by 1,000 to convert credits into USD (`1,000 credits = 1 USD`)

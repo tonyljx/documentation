@@ -1,0 +1,71 @@
+---
+title: "SkyReels V4"
+description: "Generate 3-15 second SkyReels V4 videos in Fast or Standard mode from text or first/last frames at 480p to 1080p"
+icon: "video"
+---
+
+## SkyReels V4
+
+SkyReels V4 is Skywork's narrative video generation model. Use `skyreels-v4` for text-to-video or first/last-frame transitions from 3 to 15 seconds in `fast` or `std` (standard) mode across 480p, 720p, and 1080p.
+
+- **Text-to-video**: omit `first_frame_image` and `last_frame_image`.
+- **First / last frame**: pass `first_frame_image`, with optional `last_frame_image` for controlled scene transitions.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–5,000 characters |
+| `mode` | No | `fast` (default) or `std` (standard quality) |
+| `first_frame_image` | No | Public HTTP(S) URL for the start frame |
+| `last_frame_image` | No | Public HTTP(S) URL for the end frame; requires `first_frame_image` |
+| `aspect_ratio` | No | `16:9` (default), `9:16`, `1:1`, `4:3`, `3:4` |
+| `resolution` | No | `480p`, `720p` (default), `1080p` |
+| `duration` | No | Integer seconds from `3` to `15`, default `5` |
+| `prompt_optimizer` | No | `true` or `false` to enable prompt optimization |
+
+Each request produces one video.
+
+```json
+{
+  "prompt": "Two astronauts walking across red canyon dunes under a dust-tinted sky, dramatic wide shot",
+  "mode": "fast",
+  "aspect_ratio": "16:9",
+  "resolution": "720p",
+  "duration": 5,
+  "prompt_optimizer": true
+}
+```
+
+Submit to `POST /api/v1/task/submit/skyreels-v4`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "1c83f4a9-6b20-4e51-8a39-4d71e0b2c513",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/skyreels-v4.mp4"],
+    "error": "",
+    "credits_deducted": 850
+  },
+  "request_id": "a915d2c4-80e3-4f19-9c07-5b38a1e6d714"
+}
+```
+
+### Pricing
+
+SkyReels V4 is billed per second by `mode` and `resolution`. Frame images do not change the price.
+
+| Resolution | `fast` (credits/s) | `std` (credits/s) |
+| --- | --- | --- |
+| 480p | 124 | 170 |
+| 720p | 170 | 216 |
+| 1080p | 424 | 539 |
+
+<Note>
+  Example: the default 5-second `fast` 720p video costs 170 × 5 = 850 credits; a 5-second `std` 720p video costs 216 × 5 = 1,080 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [SkyReels V4 API reference](/api-reference/endpoint/submit-skyreels-v4) for the machine-readable Schema.

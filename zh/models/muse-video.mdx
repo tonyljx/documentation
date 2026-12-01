@@ -1,0 +1,62 @@
+---
+title: "Muse Video"
+description: "使用 Muse Video 从文本或最多 9 张图片生成轻量级 2–10 秒 720p 有声视频"
+icon: "video"
+---
+
+## Muse Video
+
+Muse Video 是 Muse 推出的超低成本 720p 有声视频生成模型。`muse-video` 适合快速打样、分镜预览以及大批量的文生视频或多图引导视频生成，支持 2–10 秒时长。
+
+- **文生视频**：省略 `image_urls`。
+- **图片引导视频**：在 `image_urls` 中传入 1–9 个公网 HTTP(S) 图片 URL。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–5,000 个字符 |
+| `image_urls` | 否 | 0–9 个公网 HTTP(S) 图片 URL |
+| `aspect_ratio` | 否 | `auto`（默认）、`1:1`、`16:9`、`9:16`、`4:3`、`3:4`、`3:2`、`2:3` |
+| `duration` | 否 | `2`–`10` 的整数秒，默认 `5` |
+
+每个请求生成一个 720p 有声视频。
+
+```json
+{
+  "prompt": "宁静村落上空，一盏盏孔明灯缓缓升向繁星夜空",
+  "aspect_ratio": "16:9",
+  "duration": 5
+}
+```
+
+提交到 `POST /api/v1/task/submit/muse-video`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "6d82f0a4-1b37-49e2-8d19-2c40a7b5e207",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/muse-video.mp4"],
+    "error": "",
+    "credits_deducted": 25
+  },
+  "request_id": "9b14e3c7-50a2-4f88-a316-8d71c0e4f508"
+}
+```
+
+### 计费
+
+Muse Video 按 720p 固定每秒单价计费（含音频），输入图片不另收费。
+
+| 分辨率 | 积分/秒 |
+| --- | --- |
+| 720p | 5 |
+
+<Note>
+  示例：默认 5 秒 720p 视频消耗 5 × 5 = 25 积分。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Muse Video API 参考](/zh/api-reference/endpoint/submit-muse-video)。

@@ -1,0 +1,67 @@
+---
+title: "MiniMax H3 Image"
+description: "Generate or edit images up to 4K with MiniMax H3 Image and up to 16 reference images"
+icon: "image"
+---
+
+## MiniMax H3 Image
+
+MiniMax H3 Image (`minimax-h3-image`) is MiniMax's multimodal image generation and editing model supporting up to 16 reference images and output at `1K`, `2K` (default), or `4K`.
+
+`1K` and `2K` share the same 14-credit base rate. Each reference image in `image_urls` adds a **+4 credits** surcharge.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–5,000 characters |
+| `image_urls` | No | Up to 16 public HTTP(S) image URLs (+4 credits per reference image) |
+| `aspect_ratio` | No | `auto` (default), `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `5:4`, `4:5`, `21:9` |
+| `resolution` | No | `1K`, `2K` (default), `4K` (case-insensitive) |
+| `output_format` | No | `png` (default) or `jpeg` |
+| `expand_prompt` | No | `true` or `false` |
+| `seed` | No | Non-negative integer (`>= 0`) |
+
+```json
+{
+  "prompt": "Fashion lookbook portrait in a sunlit concrete gallery, natural skin texture",
+  "image_urls": [
+    "https://example.com/jacket-ref.jpg"
+  ],
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "output_format": "png"
+}
+```
+
+Submit to `POST /api/v1/task/submit/minimax-h3-image`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 18
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Resolution | Base credits per image | Reference image surcharge |
+| --- | --- | --- |
+| 1K / 2K | 14 | +4 credits per `image_urls` item |
+| 4K | 43 | +4 credits per `image_urls` item |
+
+<Note>
+  Total credits = base resolution tier + `4 × image_urls.length` (for example, `2K` with 1 reference image costs 14 + 4 = 18 credits). `/pricing` remains the current source of truth.
+</Note>
+
+See the [MiniMax H3 Image API reference](/api-reference/endpoint/submit-minimax-h3-image) for the machine-readable Schema.

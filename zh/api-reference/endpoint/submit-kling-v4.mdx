@@ -1,0 +1,25 @@
+---
+title: "提交 Kling v4 任务"
+description: "POST Kling v4 最高 4K SDR 或 HDR 文生、多关键帧或参考图视频任务"
+openapi: "POST /api/v1/task/submit/kling-v4"
+---
+
+## 提交任务
+
+`prompt` 必填（1–8,000 个字符）。可选传 `first_frame_image`（搭配最多 8 个 `keyframe_urls` 与 `last_frame_image`；此时请省略 `aspect_ratio` 或传 `"auto"`）或 1–10 个 `reference_image_urls`。`resolution` 支持 `720p`（默认）、`1080p` 或 `4k`，`dynamic_range` 支持 `sdr`（默认）或 `hdr`（`hdr` 需 `1080p` 或 `4k`），`duration` 为 3–30 秒（默认 5）。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/kling-v4 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "清冽晨光中猎鹰俯冲掠过覆雪山脊",
+    "aspect_ratio": "16:9",
+    "resolution": "1080p",
+    "dynamic_range": "sdr",
+    "duration": 5
+  }'
+```
+
+网关按秒计费：720p SDR = 220，1080p SDR / HDR = 327 / 393，4k SDR / HDR = 762 / 870 积分/秒。具体积分以 `/pricing` 为准。

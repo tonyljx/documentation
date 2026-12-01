@@ -1,0 +1,25 @@
+---
+title: "Submit SkyReels V4 task"
+description: "POST a SkyReels V4 Fast or Standard text-to-video or first/last-frame video task"
+openapi: "POST /api/v1/task/submit/skyreels-v4"
+---
+
+## Submit task
+
+`prompt` is required (1–5,000 characters). Choose `mode` (`fast` default or `std`), `resolution` (`480p`, `720p` default, or `1080p`), and `duration` (3–15 seconds, default 5). Optionally pass `first_frame_image` and `last_frame_image`.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/skyreels-v4 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Lantern-lit wooden boat gliding across a misty mountain lake",
+    "mode": "fast",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "duration": 5
+  }'
+```
+
+The gateway charges per second: `fast` = 124 / 170 / 424 credits and `std` = 170 / 216 / 539 credits for 480p / 720p / 1080p. Read `/pricing` for the current amount.

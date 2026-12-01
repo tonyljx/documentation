@@ -1,12 +1,12 @@
 ---
 title: "GPT Image 2"
-description: "Generate or edit one image with GPT Image 2"
+description: "Generate or edit one image with GPT Image 2 at 1K, 2K, or 4K"
 icon: "image"
 ---
 
 ## GPT Image 2
 
-GPT Image 2 uses the same model key for generation and editing. Omit `image_urls` for text-to-image, or provide up to 10 public HTTP(S) images for editing.
+GPT Image 2 is OpenAI's image generation and editing model. One model key covers both modes: omit `image_urls` for text-to-image, or provide up to 10 public HTTP(S) images for image-to-image editing.
 
 ### Request parameters
 
@@ -14,23 +14,49 @@ GPT Image 2 uses the same model key for generation and editing. Omit `image_urls
 | --- | --- | --- |
 | `prompt` | Yes | Non-empty UTF-8 text, maximum 32,000 bytes at the gateway |
 | `image_urls` | No | 1–10 public HTTP(S) image URLs |
-| `size` | No | `auto`, `1024x1024`, `1536x1024`, `1024x1536` |
+| `resolution` | No | `1K` (default), `2K`, `4K` (case-insensitive) |
+| `aspect_ratio` | No | `auto` (default), `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `5:4`, `4:5`, `21:9` |
+| `size` | No | Legacy 1K pixel preset: `auto`, `1024x1024`, `1536x1024`, `1024x1536`. Do not combine non-`auto` `size` with `2K`/`4K` or a conflicting `aspect_ratio` |
 | `quality` | No | `auto`, `low`, `medium`, `high` |
 | `output_format` | No | `png`, `jpeg`, `webp` |
 
 ```json
 {
   "prompt": "A cinematic product photo of an orange mechanical keyboard",
-  "size": "1536x1024",
+  "aspect_ratio": "3:2",
+  "resolution": "2K",
   "quality": "high",
   "output_format": "png"
 }
 ```
 
-Submit to `POST /api/v1/task/submit/gpt-image-2`. Save the returned `data.task_id` and poll `/api/v1/task/status`.
+Submit to `POST /api/v1/task/submit/gpt-image-2`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/images/2026/12/01/result.png"],
+    "error": "",
+    "credits_deducted": 24
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Resolution | Credits per request |
+| --- | --- |
+| 1K | 9 |
+| 2K | 24 |
+| 4K | 34 |
 
 <Note>
-  Each request produces one image. The current gateway price is fixed regardless of the optional parameters, but `/pricing` remains the current source of truth.
+  Each request produces one image. `quality`, `aspect_ratio`, `output_format`, and reference image count do not change the price. `/pricing` remains the current source of truth.
 </Note>
 
 See the [GPT Image 2 API reference](/api-reference/endpoint/submit-gpt-image-2) for the machine-readable Schema.

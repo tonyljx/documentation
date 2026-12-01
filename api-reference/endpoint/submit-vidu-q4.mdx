@@ -1,0 +1,25 @@
+---
+title: "Submit Vidu Q4 task"
+description: "POST a Vidu Q4 image-to-video or multi-reference video task up to 4K"
+openapi: "POST /api/v1/task/submit/vidu-q4"
+---
+
+## Submit task
+
+`prompt` and either `image_url` (image-to-video) or `reference_image_urls` (1–15 URLs, reference-to-video) are required. `resolution` supports `540p`, `720p` (default), `1080p`, `2k`, or `4k`; `duration` is `3`–`16` seconds (default `5`).
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/vidu-q4 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Camera orbits smoothly around the vintage sports car on a wet mountain pass",
+    "image_url": "https://example.com/vintage-car.jpg",
+    "resolution": "1080p",
+    "duration": 5,
+    "generate_audio": true
+  }'
+```
+
+The gateway bills per second: 540p = 56, 720p = 117, 1080p = 148, 2k = 234, 4k = 480 credits. Read `/pricing` for the current amount.

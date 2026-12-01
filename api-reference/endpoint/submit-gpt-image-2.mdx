@@ -6,7 +6,7 @@ openapi: "POST /api/v1/task/submit/gpt-image-2"
 
 ## Submit task
 
-`prompt` is required. Omit `image_urls` for generation, or provide up to 10 public HTTP(S) image URLs for editing. Each accepted request produces one image.
+`prompt` is required. Omit `image_urls` for generation, or provide up to 10 public HTTP(S) image URLs for editing. Choose `resolution` (`1K` default, `2K`, or `4K`) and `aspect_ratio` (`auto` default, or any supported ratio); legacy 1K `size` presets (`1024x1024`, `1536x1024`, `1024x1536`) remain supported when not combined with `2K`/`4K` or conflicting `aspect_ratio`. Each accepted request produces one image.
 
 ```bash
 curl --fail-with-body --silent --show-error \
@@ -15,10 +15,11 @@ curl --fail-with-body --silent --show-error \
   -H "Content-Type: application/json" \
   --data '{
     "prompt": "An orange mechanical keyboard on a dark desk",
-    "size": "1536x1024",
+    "aspect_ratio": "3:2",
+    "resolution": "2K",
     "quality": "high",
     "output_format": "png"
   }'
 ```
 
-The gateway currently charges a fixed amount regardless of `size`, `quality`, format, or input image count. Read `/pricing` for the current amount.
+The gateway charges per request by `resolution`: 1K = 9, 2K = 24, 4K = 34 credits. `quality`, `aspect_ratio`, `output_format`, and input image count do not change the price. Read `/pricing` for the current amount.

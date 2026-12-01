@@ -1,0 +1,69 @@
+---
+title: "FLUX.3 Video"
+description: "使用 FLUX.3 Video 从文本或最多 10 张关键帧生成 5–20 秒、Draft / HD / FHD 有声视频"
+icon: "video"
+---
+
+## FLUX.3 Video
+
+FLUX.3 Video 是 Black Forest Labs 的多模态视频生成模型。`flux-3-video` 支持文生视频及多关键帧视频生成，时长 5–20 秒，提供 Draft（720p）、HD（720p）与 FHD（1080p）三档输出，默认开启音频生成。
+
+- **文生视频**：省略 `image_urls`。
+- **关键帧引导视频**：在 `image_urls` 中传入 1–10 个公网 HTTP(S) 关键帧图片 URL。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–5,000 个字符 |
+| `image_urls` | 否 | 0–10 个公网 HTTP(S) 关键帧图片 URL |
+| `aspect_ratio` | 否 | `auto`（默认）、`21:9`、`2:1`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16` |
+| `resolution` | 否 | `draft`（720p 快速档）、`hd`（720p，默认）或 `fhd`（1080p） |
+| `duration` | 否 | `5`–`20` 的整数秒，默认 `5` |
+| `generate_audio` | 否 | `true`（默认）或 `false`，不影响每秒积分 |
+| `safety_tolerance` | 否 | `0`–`4` 的整数 |
+
+每个请求生成一个视频。
+
+```json
+{
+  "prompt": "冬季风暴中俯瞰峡湾的玻璃工作室，下方海浪拍岸，镜头平稳横移",
+  "aspect_ratio": "16:9",
+  "resolution": "hd",
+  "duration": 5,
+  "generate_audio": true
+}
+```
+
+提交到 `POST /api/v1/task/submit/flux-3-video`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "2e50a8c1-7d34-4b92-8f10-3a69d4c2b809",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/flux-3-video.mp4"],
+    "error": "",
+    "credits_deducted": 1155
+  },
+  "request_id": "8c17b4e0-29f1-4a53-9d08-6f23e1b7a910"
+}
+```
+
+### 计费
+
+FLUX.3 Video 按秒计费，单价由 `resolution` 决定；关键帧图片与 `generate_audio` 不影响价格。
+
+| `resolution` | 输出规格 | 积分/秒 |
+| --- | --- | --- |
+| `draft` | Draft (720p) | 93 |
+| `hd` | HD (720p) | 231 |
+| `fhd` | FHD (1080p) | 370 |
+
+<Note>
+  示例：默认 5 秒 `hd`（720p）视频消耗 231 × 5 = 1,155 积分；5 秒 `draft` 视频消耗 93 × 5 = 465 积分。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [FLUX.3 Video API 参考](/zh/api-reference/endpoint/submit-flux-3-video)。

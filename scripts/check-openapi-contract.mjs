@@ -185,10 +185,51 @@ assert.ok(
   pixverse.allOf[0].oneOf[1].not.required.includes("aspect_ratio"),
   "pixverse-v6 image-to-video must reject aspect_ratio",
 );
+const gptImage2 = schemas.GPTImage2SubmitRequest;
+assert.deepEqual(gptImage2.required, ["prompt"]);
+assert.deepEqual(gptImage2.properties.resolution.enum, ["1K", "2K", "4K"]);
+assert.equal(gptImage2.properties.aspect_ratio.enum.length, 11);
+
 const grok = schemas.GrokImagineVideo15SubmitRequest;
 assert.deepEqual(grok.required, ["prompt"]);
 assert.equal(grok.properties.image_urls.maxItems, 7);
 assert.equal(grok.properties.duration.minimum, 6);
+assert.deepEqual(grok.properties.resolution.enum, ["480p", "720p", "1080p"]);
+assert.ok(grok.properties.first_frame_image && grok.properties.last_frame_image);
+
+for (const { modelKey, schema } of publicModels) {
+  const s = schemas[schema];
+  assert.ok(s, `missing schema ${schema} for ${modelKey}`);
+  assert.equal(
+    s.additionalProperties,
+    false,
+    `${schema} must set additionalProperties: false`,
+  );
+}
+for (const promptlessSchema of [
+  "RecraftRemoveBackgroundSubmitRequest",
+  "RecraftCrispUpscaleSubmitRequest",
+]) {
+  assert.deepEqual(schemas[promptlessSchema].required, ["image_url"]);
+  assert.equal(
+    schemas[promptlessSchema].properties.prompt,
+    undefined,
+    `${promptlessSchema} must not accept prompt`,
+  );
+}
+assert.deepEqual(schemas.IdeogramCharacterSubmitRequest.required, [
+  "prompt",
+  "reference_image_urls",
+]);
+assert.deepEqual(schemas.Hailuo23SubmitRequest.required, [
+  "prompt",
+  "image_url",
+]);
+assert.deepEqual(schemas.Wan22SpeechToVideoSubmitRequest.required, [
+  "prompt",
+  "image_url",
+  "audio_url",
+]);
 const geminiOmni = schemas.GeminiOmniFlashSubmitRequest;
 assert.deepEqual(geminiOmni.properties.duration.enum, [4, 6, 8, 10]);
 assert.deepEqual(geminiOmni.properties.resolution.enum, [
@@ -335,6 +376,62 @@ assert.equal(
   "Wizzx API keys must not be described as JWTs",
 );
 
+const newModelKeys20261202 = [
+  "nano-banana-2.1",
+  "imagen-4",
+  "gpt-image-2.6",
+  "grok-imagine-image-2",
+  "midjourney",
+  "muse-image",
+  "hunyuan-image-3.5",
+  "flux-2-max",
+  "flux-3-image",
+  "flux-3-klein",
+  "ideogram-v3",
+  "ideogram-character",
+  "recraft-remove-background",
+  "recraft-crisp-upscale",
+  "kling-v4-image",
+  "minimax-h3-image",
+  "seedream-5.5",
+  "seedream-5-lite",
+  "seedream-5-flash",
+  "qwen-image-3.0",
+  "qwen-image-3.0-pro",
+  "wan-2.7-image",
+  "wan-2.7-image-pro",
+  "z-image-turbo",
+  "pixverse-v6-max",
+  "gemini-omni-1.2-flash",
+  "gemini-omni-video",
+  "minimax-h3",
+  "hailuo-2.3",
+  "muse-video",
+  "flux-3-video",
+  "magi-2",
+  "skyreels-v4",
+  "seedance-2.0",
+  "seedance-2.0-fast",
+  "seedance-2.5",
+  "seedance-2.5-flash",
+  "kling-v4",
+  "kling-v4-flash",
+  "kling-video-o1",
+  "ltx-2.5-pro",
+  "ltx-2.5-fast",
+  "wan-3.0",
+  "wan-3.0-prime",
+  "wan-2.7",
+  "wan-2.2-speech-to-video",
+  "happyhorse-1.1",
+  "vidu-q4",
+  "vidu-q3-pro",
+  "vidu-q3-turbo",
+];
+const newModelSlugs20261202 = newModelKeys20261202.map((k) =>
+  k.replaceAll(".", "-"),
+);
+
 const serializedNavigation = JSON.stringify(docsNavigation);
 for (const page of [
   "api-reference/endpoint/pricing",
@@ -355,6 +452,10 @@ for (const page of [
   "api-reference/endpoint/submit-qwen-image-2-0",
   "api-reference/endpoint/submit-qwen-image-2-0-pro",
   "api-reference/endpoint/submit-seedream-5-pro",
+  ...newModelSlugs20261202.flatMap((slug) => [
+    `models/${slug}`,
+    `api-reference/endpoint/submit-${slug}`,
+  ]),
   "zh/api-reference/endpoint/pricing",
   "zh/api-reference/endpoint/credit-balance",
   "zh/api-reference/endpoint/submit-nano-banana-2",
@@ -373,6 +474,10 @@ for (const page of [
   "zh/api-reference/endpoint/submit-qwen-image-2-0",
   "zh/api-reference/endpoint/submit-qwen-image-2-0-pro",
   "zh/api-reference/endpoint/submit-seedream-5-pro",
+  ...newModelSlugs20261202.flatMap((slug) => [
+    `zh/models/${slug}`,
+    `zh/api-reference/endpoint/submit-${slug}`,
+  ]),
 ]) {
   assert.ok(
     serializedNavigation.includes(page),
@@ -444,6 +549,7 @@ const publicModelPages = [
   "suno.mdx",
   "qwen-image-2.mdx",
   "seedream-5-pro.mdx",
+  ...newModelSlugs20261202.map((slug) => `${slug}.mdx`),
 ];
 for (const localePrefix of ["models", "zh/models"]) {
   for (const filename of publicModelPages) {

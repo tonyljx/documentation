@@ -1,0 +1,68 @@
+---
+title: "FLUX.2 Max"
+description: "使用 Black Forest Labs FLUX.2 Max 生成或编辑 1MP 至 4MP 高像素图像"
+icon: "image"
+---
+
+## FLUX.2 Max
+
+FLUX.2 Max 是 Black Forest Labs 在 FLUX.2 系列中的最高规格模型，面向商业棚拍、复杂多参考图合成以及 `1MP` 至 `4MP`（默认 `2MP`）高精度物料生成。
+
+文生图时省略 `image_urls`；图生图或多图融合时最多传入 8 张公网 HTTP(S) 参考图，且参考图不收附加费。注意 `flux-2-max` 不接受 `steps` 与 `guidance` 参数。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–5,000 个字符 |
+| `image_urls` | 否 | 最多 8 个公网 HTTP(S) 图片 URL |
+| `aspect_ratio` | 否 | `1:1`（默认）、`auto`、`4:3`、`3:4`、`16:9`、`9:16`、`3:2`、`2:3`、`21:9`、`9:21` |
+| `resolution` | 否 | `1MP`、`2MP`（默认）、`3MP`、`4MP`（不区分大小写） |
+| `output_format` | 否 | `jpeg`（默认）、`png`、`webp` |
+| `prompt_upsampling` | 否 | `true` 或 `false` |
+| `safety_tolerance` | 否 | 整数 `0`–`5` |
+| `seed` | 否 | 非负整数（`>= 0`） |
+
+```json
+{
+  "prompt": "深色板岩上带有水珠的奢华机械腕表微距商业摄影，反射清晰锐利",
+  "aspect_ratio": "4:3",
+  "resolution": "2MP",
+  "output_format": "png",
+  "prompt_upsampling": true
+}
+```
+
+提交到 `POST /api/v1/task/submit/flux-2-max`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 124
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 分辨率 | 每张积分 |
+| --- | --- |
+| 1MP | 87 |
+| 2MP | 124 |
+| 3MP | 160 |
+| 4MP | 197 |
+
+<Note>
+  每个请求生成一张图片。参考图数量、`aspect_ratio` 与 `output_format` 不影响价格。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [FLUX.2 Max API 参考](/zh/api-reference/endpoint/submit-flux-2-max)。

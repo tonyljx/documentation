@@ -99,7 +99,7 @@ const seedanceRatios = [
 
 api.info = {
   ...api.info,
-  version: "1.3.0",
+  version: "1.4.0",
   license: {
     name: "MIT",
     url: "https://github.com/tonyljx/documentation/blob/main/LICENSE",
@@ -502,10 +502,36 @@ Object.assign(api.components.schemas, {
     type: "object",
     additionalProperties: false,
     required: ["prompt"],
+    description:
+      "Omit image_urls for text-to-image; provide 1-10 public URLs for editing. Legacy 1K size presets cannot be combined with 2K/4K resolution or a conflicting aspect_ratio. Billed per request by resolution: 1K = 9, 2K = 24, 4K = 34 credits.",
     properties: {
       prompt: byteLimitedPrompt(32000),
       image_urls: publicUrls(10),
-      size: enumString(["auto", "1024x1024", "1536x1024", "1024x1536"]),
+      resolution: enumString(["1K", "2K", "4K"], {
+        default: "1K",
+        description:
+          "Case-insensitive. Billed per request: 1K = 9, 2K = 24, 4K = 34 credits.",
+      }),
+      aspect_ratio: enumString(
+        [
+          "auto",
+          "1:1",
+          "16:9",
+          "9:16",
+          "4:3",
+          "3:4",
+          "3:2",
+          "2:3",
+          "5:4",
+          "4:5",
+          "21:9",
+        ],
+        { default: "auto" },
+      ),
+      size: enumString(["auto", "1024x1024", "1536x1024", "1024x1536"], {
+        description:
+          "Legacy 1K pixel preset. Do not combine non-auto size with 2K/4K resolution or a conflicting aspect_ratio.",
+      }),
       quality: enumString(["auto", "low", "medium", "high"]),
       output_format: enumString(["png", "jpeg", "webp"]),
     },
@@ -551,7 +577,7 @@ Object.assign(api.components.schemas, {
       ),
       resolution: enumString(["1K", "2K", "4K"], {
         default: "1K",
-        description: "Billed per image: 1K = 13, 2K = 21, 4K = 32 credits.",
+        description: "Billed per image: 1K = 14, 2K = 47, 4K = 62 credits.",
       }),
     },
   },
@@ -1182,7 +1208,7 @@ Object.assign(api.components.schemas, {
       resolution: enumString(["1K", "1.5K", "2K"], {
         default: "1K",
         description:
-          "Case-insensitive. Billed per image: 1K = 44, 1.5K = 44, 2K = 89 credits.",
+          "Case-insensitive. Billed per image: 1K = 54, 1.5K = 54, 2K = 108 credits.",
       }),
       output_format: enumString(["jpeg", "png"], { default: "jpeg" }),
     },
@@ -1387,29 +1413,55 @@ Object.assign(api.components.schemas, {
     additionalProperties: false,
     required: ["prompt"],
     description:
-      "type is optional and inferred from image_urls: none means text-to-video, 1-7 images means image-to-video. With reference images the output follows the reference image's aspect ratio. Billed per second by resolution; reference images are not billed.",
+      "type is optional and inferred from image inputs: none means text-to-video; image_urls (1-7 references) or first_frame_image (+ optional last_frame_image) means image-to-video. first_frame_image/last_frame_image are mutually exclusive with image_urls, and last_frame_image requires first_frame_image. At 1080p, only text-to-video or first_frame_image alone is accepted (image_urls and last_frame_image are rejected). Billed per second by resolution: 480p = 20, 720p = 37, 1080p = 68 credits/s.",
     properties: {
       prompt: { type: "string", minLength: 1 },
       type: enumString(["text-to-video", "image-to-video"]),
       image_urls: publicUrls(7),
+      first_frame_image: publicUrl,
+      last_frame_image: publicUrl,
       aspect_ratio: enumString(["16:9", "9:16", "1:1", "3:2", "2:3"], {
         default: "16:9",
       }),
-      resolution: enumString(["480p", "720p"], { default: "720p" }),
+      resolution: enumString(["480p", "720p", "1080p"], { default: "720p" }),
       duration: { type: "integer", minimum: 6, maximum: 15, default: 6 },
     },
     allOf: [
+      disallowPropertyGroupsTogether(
+        ["image_urls"],
+        ["first_frame_image", "last_frame_image"],
+      ),
       {
         not: {
-          required: ["type", "image_urls"],
+          required: ["last_frame_image"],
+          not: { required: ["first_frame_image"] },
+        },
+      },
+      {
+        not: {
+          required: ["resolution"],
+          properties: { resolution: enumString(["1080p"]) },
+          anyOf: [hasProperty("image_urls"), hasProperty("last_frame_image")],
+        },
+      },
+      {
+        not: {
+          required: ["type"],
           properties: { type: enumString(["text-to-video"]) },
+          anyOf: [
+            hasProperty("image_urls"),
+            hasProperty("first_frame_image"),
+            hasProperty("last_frame_image"),
+          ],
         },
       },
       {
         not: {
           required: ["type"],
           properties: { type: enumString(["image-to-video"]) },
-          not: { required: ["image_urls"] },
+          not: {
+            anyOf: [hasProperty("image_urls"), hasProperty("first_frame_image")],
+          },
         },
       },
     ],
@@ -1679,6 +1731,1146 @@ Object.assign(api.components.schemas, {
       data: {
         description: "Raw result for an action whose output has no documented structure.",
       },
+    },
+  },
+});
+
+const httpOrDataImageUrls = (maxItems) => ({
+  type: "array",
+  maxItems,
+  items: {
+    type: "string",
+    pattern: "^(https?://|data:image/(jpeg|png|webp);base64,)",
+    description: "HTTP(S) URL or base64 data URI. JPEG, PNG, or WebP only.",
+  },
+});
+
+const flux3ImageRatios = [
+  "auto",
+  "1:1",
+  "16:9",
+  "9:16",
+  "4:3",
+  "3:4",
+  "3:2",
+  "2:3",
+  "4:5",
+  "5:4",
+  "7:5",
+  "5:7",
+  "2:1",
+  "1:2",
+  "21:9",
+  "9:21",
+];
+
+const ideogramImageSizes = [
+  "square",
+  "square_hd",
+  "portrait_4_3",
+  "portrait_16_9",
+  "landscape_4_3",
+  "landscape_16_9",
+];
+
+Object.assign(api.components.schemas, {
+  // === 24 New Image Models (Slices A, B, C) ===
+  NanoBanana21SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Google Nano Banana 2.1 text-to-image and multi-reference editing (up to 14 images). Billed per image by resolution: 1K = 19, 2K = 22, 4K = 28 credits.",
+    properties: {
+      prompt: charLimitedPrompt(20000),
+      image_urls: httpOrDataImageUrls(14),
+      aspect_ratio: enumString(
+        [
+          "auto",
+          "1:1",
+          "2:3",
+          "3:2",
+          "3:4",
+          "4:3",
+          "4:5",
+          "5:4",
+          "9:16",
+          "16:9",
+          "21:9",
+          "1:4",
+          "4:1",
+          "1:8",
+          "8:1",
+        ],
+        { default: "auto" },
+      ),
+      resolution: enumString(["1K", "2K", "4K"], { default: "1K" }),
+    },
+  },
+  Imagen4SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Google Imagen 4 text-to-image generation. Billed per image by variant: fast = 31, standard = 62, ultra = 93 credits.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      variant: enumString(["fast", "standard", "ultra"], {
+        default: "standard",
+      }),
+      aspect_ratio: enumString(["1:1", "16:9", "9:16", "3:4", "4:3", "auto"], {
+        default: "1:1",
+      }),
+      negative_prompt: optionalText(5000),
+      seed: { type: "integer", minimum: 0 },
+    },
+  },
+  GPTImage26SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "OpenAI GPT Image 2.6 generation and editing (up to 16 references). Billed per image by resolution: 1K = 14, 2K = 47, 4K = 62 credits.",
+    properties: {
+      prompt: charLimitedPrompt(20000),
+      version: enumString(["flare", "sunburst"], { default: "flare" }),
+      image_urls: httpOrDataImageUrls(16),
+      aspect_ratio: enumString(
+        [
+          "auto",
+          "1:1",
+          "16:9",
+          "9:16",
+          "4:3",
+          "3:4",
+          "3:2",
+          "2:3",
+          "5:4",
+          "4:5",
+          "21:9",
+        ],
+        { default: "auto" },
+      ),
+      resolution: enumString(["1K", "2K", "4K"], { default: "1K" }),
+      quality: enumString(["auto", "low", "medium", "high", "xhigh", "max"]),
+      output_format: enumString(["png", "jpeg", "webp"]),
+    },
+  },
+  GrokImagineImage2SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "xAI Grok Imagine Image 2.0 generation and editing (up to 5 public HTTP(S) reference images). Flat 29 credits per image.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      image_urls: publicUrls(5),
+      aspect_ratio: enumString(
+        ["1:1", "16:9", "9:16", "3:2", "2:3", "4:3", "3:4"],
+        { default: "1:1" },
+      ),
+    },
+  },
+  MidjourneySubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Midjourney image grid generation (up to 4 images per request). speed=turbo is rejected on versions 8.2, 8.1, and niji-8. Billed per request by speed: relax = 70, fast = 85, turbo = 154 credits.",
+    properties: {
+      prompt: charLimitedPrompt(4000),
+      speed: enumString(["relax", "fast", "turbo"], { default: "fast" }),
+      version: enumString(
+        ["8.2", "8.1", "7", "6.1", "5.2", "5.1", "niji-8", "niji-7", "niji-6"],
+        { default: "8.2" },
+      ),
+      aspect_ratio: enumString(
+        [
+          "1:1",
+          "16:9",
+          "9:16",
+          "4:3",
+          "3:4",
+          "3:2",
+          "2:3",
+          "4:5",
+          "5:4",
+          "21:9",
+        ],
+        { default: "1:1" },
+      ),
+      image_urls: publicUrls(5),
+      negative_prompt: optionalText(1000),
+      stylize: { type: "integer", minimum: 0, maximum: 1000 },
+      chaos: { type: "integer", minimum: 0, maximum: 100 },
+      weird: { type: "integer", minimum: 0, maximum: 3000 },
+      raw: { type: "boolean" },
+      seed: { type: "integer", minimum: 0, maximum: 4294967295 },
+    },
+    not: {
+      required: ["speed"],
+      properties: {
+        speed: enumString(["turbo"]),
+        version: enumString(["8.2", "8.1", "niji-8"]),
+      },
+    },
+  },
+  MuseImageSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Muse Image generation and editing (up to 9 public HTTP(S) references). Flat 8 credits per image.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      image_urls: publicUrls(9),
+      aspect_ratio: enumString(
+        ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"],
+        { default: "auto" },
+      ),
+    },
+  },
+  HunyuanImage35SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Tencent Hunyuan Image 3.5 generation and editing (up to 5 references). Billed per image by resolution: 1K = 30, 2K = 30, 4K = 40 credits.",
+    properties: {
+      prompt: charLimitedPrompt(4000),
+      image_urls: httpOrDataImageUrls(5),
+      aspect_ratio: enumString(
+        [
+          "auto",
+          "1:1",
+          "2:3",
+          "3:2",
+          "3:4",
+          "4:3",
+          "4:5",
+          "5:4",
+          "9:16",
+          "16:9",
+          "21:9",
+        ],
+        { default: "auto" },
+      ),
+      resolution: enumString(["1K", "2K", "4K"], { default: "1K" }),
+      negative_prompt: optionalText(2000),
+      seed: { type: "integer", minimum: 0 },
+    },
+  },
+  Flux2MaxSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Black Forest Labs FLUX.2 Max generation and multi-reference editing (up to 8 references). Billed per image by resolution: 1MP = 87, 2MP = 124, 3MP = 160, 4MP = 197 credits.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      image_urls: publicUrls(8),
+      aspect_ratio: enumString(
+        [
+          "auto",
+          "1:1",
+          "4:3",
+          "3:4",
+          "16:9",
+          "9:16",
+          "3:2",
+          "2:3",
+          "21:9",
+          "9:21",
+        ],
+        { default: "1:1" },
+      ),
+      resolution: enumString(["1MP", "2MP", "3MP", "4MP"], { default: "2MP" }),
+      output_format: enumString(["jpeg", "png", "webp"], { default: "jpeg" }),
+      prompt_upsampling: { type: "boolean" },
+      safety_tolerance: { type: "integer", minimum: 0, maximum: 5 },
+      seed: { type: "integer", minimum: 0 },
+    },
+  },
+  Flux3ImageSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Black Forest Labs FLUX.3 image generation and editing (up to 8 references). Billed per image by resolution: 768sq = 51, 1k = 60, 1.5k = 87, 2k = 124, 4k = 748 credits.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      image_urls: publicUrls(8),
+      aspect_ratio: enumString(flux3ImageRatios, { default: "auto" }),
+      resolution: enumString(["768sq", "1k", "1.5k", "2k", "4k"], {
+        default: "1k",
+      }),
+      grounding: { type: "boolean" },
+      safety_tolerance: { type: "integer", minimum: 0, maximum: 5 },
+    },
+  },
+  Flux3KleinSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Black Forest Labs FLUX.3 Klein fast generation and editing (up to 8 references). Billed per image by resolution: 768sq = 10, 1k = 12, 1.5k = 14, 2k = 18, 4k = 45 credits.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      image_urls: publicUrls(8),
+      aspect_ratio: enumString(flux3ImageRatios, { default: "auto" }),
+      resolution: enumString(["768sq", "1k", "1.5k", "2k", "4k"], {
+        default: "1k",
+      }),
+      steps: { type: "integer", minimum: 1, maximum: 16 },
+      output_format: enumString(["jpeg", "png"], { default: "jpeg" }),
+      safety_tolerance: { type: "integer", minimum: 0, maximum: 5 },
+      seed: { type: "integer", minimum: 0 },
+    },
+  },
+  IdeogramV3SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Ideogram V3 text-to-image, remix (image_url + optional strength), and masked edit (image_url + mask_url, without strength). Billed per image by rendering_speed: TURBO = 27, BALANCED = 54, QUALITY = 77 credits.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      rendering_speed: enumString(["TURBO", "BALANCED", "QUALITY"], {
+        default: "BALANCED",
+      }),
+      style: enumString(["AUTO", "GENERAL", "REALISTIC", "DESIGN"], {
+        default: "AUTO",
+      }),
+      image_size: enumString(ideogramImageSizes, { default: "square_hd" }),
+      image_url: publicUrl,
+      mask_url: publicUrl,
+      strength: { type: "number", minimum: 0.01, maximum: 1 },
+      expand_prompt: { type: "boolean" },
+      negative_prompt: optionalText(5000),
+      seed: { type: "integer", minimum: 0 },
+    },
+    allOf: [
+      disallowPropertyGroupsTogether(["mask_url"], ["strength"]),
+      {
+        not: {
+          anyOf: [hasProperty("mask_url"), hasProperty("strength")],
+          not: { required: ["image_url"] },
+        },
+      },
+    ],
+  },
+  IdeogramCharacterSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt", "reference_image_urls"],
+    description:
+      "Ideogram Character consistent-character generation, remix, and masked edit from one portrait reference. Billed per image by rendering_speed: TURBO = 93, BALANCED = 139, QUALITY = 185 credits.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      reference_image_urls: publicUrls(1, 1),
+      rendering_speed: enumString(["TURBO", "BALANCED", "QUALITY"], {
+        default: "BALANCED",
+      }),
+      style: enumString(["AUTO", "REALISTIC", "FICTION"], {
+        default: "AUTO",
+      }),
+      image_size: enumString(ideogramImageSizes, { default: "square_hd" }),
+      image_url: publicUrl,
+      mask_url: publicUrl,
+      strength: { type: "number", minimum: 0.01, maximum: 1 },
+      expand_prompt: { type: "boolean" },
+      negative_prompt: optionalText(5000),
+      seed: { type: "integer", minimum: 0 },
+    },
+    allOf: [
+      disallowPropertyGroupsTogether(["mask_url"], ["strength"]),
+      {
+        not: {
+          anyOf: [hasProperty("mask_url"), hasProperty("strength")],
+          not: { required: ["image_url"] },
+        },
+      },
+    ],
+  },
+  RecraftRemoveBackgroundSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["image_url"],
+    description:
+      "Promptless background removal by Recraft. Do not send prompt. Flat 8 credits per request.",
+    properties: {
+      image_url: publicUrl,
+    },
+  },
+  RecraftCrispUpscaleSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["image_url"],
+    description:
+      "Promptless crisp image upscaling by Recraft. Do not send prompt. Flat 4 credits per request.",
+    properties: {
+      image_url: publicUrl,
+    },
+  },
+  KlingV4ImageSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Kuaishou Kling v4 Image 2k/4k/8k generation and multi-reference editing (up to 10 references). Base credits: 2k = 87, 4k = 131, 8k = 218, plus +4 credits per item in image_urls.",
+    properties: {
+      prompt: charLimitedPrompt(20000),
+      image_urls: publicUrls(10),
+      aspect_ratio: enumString(
+        ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9"],
+        { default: "auto" },
+      ),
+      resolution: enumString(["2k", "4k", "8k"], { default: "2k" }),
+    },
+  },
+  MinimaxH3ImageSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "MiniMax H3 Image generation and editing (up to 16 references). Base credits: 1K/2K = 14, 4K = 43, plus +4 credits per item in image_urls.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      image_urls: publicUrls(16),
+      aspect_ratio: enumString(
+        [
+          "auto",
+          "1:1",
+          "16:9",
+          "9:16",
+          "4:3",
+          "3:4",
+          "3:2",
+          "2:3",
+          "5:4",
+          "4:5",
+          "21:9",
+        ],
+        { default: "auto" },
+      ),
+      resolution: enumString(["1K", "2K", "4K"], { default: "2K" }),
+      output_format: enumString(["png", "jpeg"], { default: "png" }),
+      expand_prompt: { type: "boolean" },
+      seed: { type: "integer", minimum: 0 },
+    },
+  },
+  Seedream55SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "ByteDance Seedream 5.5 generation and multi-reference editing (up to 10 references). Explicit aspect_ratio='auto' is rejected without image_urls or at 3K; background='transparent' requires output_format='png'. Base credits: 1K/1.5K = 28, 2K = 49, 3K = 110, plus +12 credits per item in image_urls.",
+    properties: {
+      prompt: { type: "string", minLength: 5, maxLength: 5000 },
+      image_urls: publicUrls(10),
+      aspect_ratio: enumString([
+        "auto",
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "2:3",
+        "3:2",
+        "21:9",
+      ]),
+      resolution: enumString(["1K", "1.5K", "2K", "3K"], { default: "2K" }),
+      output_format: enumString(["png", "jpeg"], { default: "png" }),
+      background: enumString(["auto", "transparent", "opaque"], {
+        default: "auto",
+      }),
+    },
+    allOf: [
+      {
+        not: {
+          required: ["background", "output_format"],
+          properties: {
+            background: enumString(["transparent"]),
+            output_format: enumString(["jpeg"]),
+          },
+        },
+      },
+      {
+        not: {
+          required: ["aspect_ratio"],
+          properties: { aspect_ratio: enumString(["auto"]) },
+          not: { required: ["image_urls"] },
+        },
+      },
+      {
+        not: {
+          required: ["aspect_ratio", "resolution"],
+          properties: {
+            aspect_ratio: enumString(["auto"]),
+            resolution: enumString(["3K"]),
+          },
+        },
+      },
+    ],
+  },
+  Seedream5LiteSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "ByteDance Seedream 5.0 Lite 2K/3K/4K generation and editing (up to 14 references). Flat 44 credits per image.",
+    properties: {
+      prompt: { type: "string", minLength: 4, maxLength: 2995 },
+      image_urls: publicUrls(14),
+      aspect_ratio: enumString(
+        ["1:1", "4:3", "3:4", "16:9", "9:16", "2:3", "3:2", "21:9"],
+        { default: "1:1" },
+      ),
+      resolution: enumString(["2K", "3K", "4K"], { default: "2K" }),
+      output_format: enumString(["jpeg", "png"], { default: "jpeg" }),
+    },
+  },
+  Seedream5FlashSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "ByteDance Seedream 5.0 Flash fast 1K/1.5K/2K generation and editing (up to 10 references). Flat 25 credits per image.",
+    properties: {
+      prompt: { type: "string", minLength: 4, maxLength: 5000 },
+      image_urls: publicUrls(10),
+      aspect_ratio: enumString(
+        ["1:1", "4:3", "3:4", "16:9", "9:16", "2:3", "3:2", "21:9"],
+        { default: "1:1" },
+      ),
+      resolution: enumString(["1K", "1.5K", "2K"], { default: "1K" }),
+      output_format: enumString(["jpeg", "png"], { default: "jpeg" }),
+    },
+  },
+  QwenImage30SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Alibaba Qwen Image 3.0 generation and editing (up to 5 references). Flat 30 credits per image at 1K and 2K.",
+    properties: {
+      prompt: charLimitedPrompt(4000),
+      image_urls: httpOrDataImageUrls(5),
+      aspect_ratio: enumString(
+        ["1:1", "4:3", "3:4", "16:9", "9:16", "3:2", "2:3"],
+        { default: "1:1" },
+      ),
+      resolution: enumString(["1K", "2K"], { default: "1K" }),
+      negative_prompt: optionalText(1000),
+      prompt_extend: { type: "boolean" },
+    },
+  },
+  QwenImage30ProSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Alibaba Qwen Image 3.0 Pro flagship generation and editing (up to 5 references). Billed per image by resolution: 1K = 44, 2K = 88 credits.",
+    properties: {
+      prompt: charLimitedPrompt(4000),
+      image_urls: httpOrDataImageUrls(5),
+      aspect_ratio: enumString(
+        ["1:1", "4:3", "3:4", "16:9", "9:16", "3:2", "2:3"],
+        { default: "1:1" },
+      ),
+      resolution: enumString(["1K", "2K"], { default: "1K" }),
+      negative_prompt: optionalText(1000),
+      prompt_extend: { type: "boolean" },
+    },
+  },
+  Wan27ImageSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Alibaba Wan 2.7 Image generation and multi-reference editing (up to 9 references). Flat 34 credits per image at 1K and 2K.",
+    properties: {
+      prompt: charLimitedPrompt(4000),
+      image_urls: publicUrls(9),
+      aspect_ratio: enumString(
+        ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"],
+        { default: "1:1" },
+      ),
+      resolution: enumString(["1K", "2K"], { default: "2K" }),
+      negative_prompt: optionalText(1000),
+      thinking_mode: { type: "boolean" },
+      seed: { type: "integer", minimum: 0 },
+    },
+  },
+  Wan27ImageProSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Alibaba Wan 2.7 Image Pro generation (1K/2K/4K) and multi-reference editing (1K/2K; 4K is rejected when image_urls is non-empty). Flat 84 credits per image.",
+    properties: {
+      prompt: charLimitedPrompt(4000),
+      image_urls: publicUrls(9),
+      aspect_ratio: enumString(
+        ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"],
+        { default: "1:1" },
+      ),
+      resolution: enumString(["1K", "2K", "4K"], { default: "2K" }),
+      negative_prompt: optionalText(1000),
+      thinking_mode: { type: "boolean" },
+      seed: { type: "integer", minimum: 0 },
+    },
+    not: {
+      required: ["image_urls", "resolution"],
+      properties: {
+        image_urls: { minItems: 1 },
+        resolution: enumString(["4K"]),
+      },
+    },
+  },
+  ZImageTurboSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Alibaba Z-Image Turbo distilled text-to-image generation. Flat 6 credits per image.",
+    properties: {
+      prompt: charLimitedPrompt(1000),
+      aspect_ratio: enumString(["1:1", "4:3", "3:4", "16:9", "9:16"], {
+        default: "1:1",
+      }),
+    },
+  },
+
+  // === 26 New Video Models (Slices A, B, C) ===
+  PixverseV6MaxSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "PixVerse V6 Max text-to-video and single-image image-to-video (aspect_ratio rejected on image-to-video). Billed per second by resolution and generate_audio.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      type: enumString(["text-to-video", "image-to-video"]),
+      image_urls: publicUrls(1),
+      aspect_ratio: enumString(
+        ["16:9", "9:16", "4:3", "3:4", "1:1", "2:3", "3:2", "21:9"],
+        { default: "16:9" },
+      ),
+      resolution: enumString(["360p", "540p", "720p", "1080p"], {
+        default: "540p",
+      }),
+      duration: { type: "integer", minimum: 1, maximum: 15, default: 5 },
+      generate_audio: { type: "boolean", default: false },
+      seed: { type: "integer", minimum: 0, maximum: 2147483647 },
+    },
+  },
+  GeminiOmni12FlashSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Google Gemini Omni 1.2 Flash video generation (3-15s, max 10s when last_frame_image is set; first/last frame mutually exclusive with image_urls). Billed per second by resolution: 360p = 31, 720p = 70, 1080p = 77, 4k = 170 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(20000),
+      first_frame_image: publicUrl,
+      last_frame_image: publicUrl,
+      image_urls: publicUrls(6),
+      aspect_ratio: enumString(["16:9", "9:16", "auto"], { default: "16:9" }),
+      resolution: enumString(["360p", "720p", "1080p", "4k"], {
+        default: "720p",
+      }),
+      duration: { type: "integer", minimum: 3, maximum: 15, default: 5 },
+    },
+  },
+  GeminiOmniVideoSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Google Gemini Omni Video (4/6/8/10s, up to 7 reference images). Fixed per-video pricing by resolution and duration.",
+    properties: {
+      prompt: charLimitedPrompt(20000),
+      image_urls: publicUrls(7),
+      aspect_ratio: enumString(["16:9", "9:16"], { default: "16:9" }),
+      resolution: enumString(["720p", "1080p", "4k"], { default: "720p" }),
+      duration: { type: "integer", enum: [4, 6, 8, 10], default: 6 },
+      seed: { type: "integer", minimum: 0 },
+    },
+  },
+  MinimaxH3SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "MiniMax H3 video generation with stereo audio included (4-15s). Billed per second by resolution: 768p = 62, 2k = 100 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      first_frame_image: publicUrl,
+      last_frame_image: publicUrl,
+      aspect_ratio: enumString(
+        ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+        { default: "16:9" },
+      ),
+      resolution: enumString(["768p", "2k"], { default: "768p" }),
+      duration: { type: "integer", minimum: 4, maximum: 15, default: 6 },
+    },
+  },
+  Hailuo23SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt", "image_url"],
+    description:
+      "MiniMax Hailuo 2.3 image-to-video (duration=10 is rejected at 1080p). Fixed per-request pricing by mode, resolution, and duration.",
+    properties: {
+      prompt: charLimitedPrompt(3000),
+      image_url: publicUrl,
+      mode: enumString(["standard", "pro"], { default: "standard" }),
+      resolution: enumString(["768p", "1080p"], { default: "768p" }),
+      duration: { type: "integer", enum: [6, 10], default: 6 },
+    },
+    not: {
+      required: ["resolution", "duration"],
+      properties: {
+        resolution: enumString(["1080p"]),
+        duration: { type: "integer", enum: [10] },
+      },
+    },
+  },
+  MuseVideoSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Muse Video 720p generation with audio (2-10s, up to 9 references). Flat 5 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      image_urls: publicUrls(9),
+      aspect_ratio: enumString(
+        ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"],
+        { default: "auto" },
+      ),
+      duration: { type: "integer", minimum: 2, maximum: 10, default: 5 },
+    },
+  },
+  Flux3VideoSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Black Forest Labs FLUX.3 Video (5-20s, up to 10 keyframe references). Billed per second by resolution: draft = 93, hd = 231, fhd = 370 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      image_urls: publicUrls(10),
+      aspect_ratio: enumString(
+        ["auto", "21:9", "2:1", "16:9", "4:3", "1:1", "3:4", "9:16"],
+        { default: "auto" },
+      ),
+      resolution: enumString(["draft", "hd", "fhd"], { default: "hd" }),
+      duration: { type: "integer", minimum: 5, maximum: 20, default: 5 },
+      generate_audio: { type: "boolean", default: true },
+      safety_tolerance: { type: "integer", minimum: 0, maximum: 4 },
+    },
+  },
+  Magi2SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Sand.ai Magi-2 1080p video generation (4-30s; first/last frame mutually exclusive with image_urls). Flat 124 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      first_frame_image: publicUrl,
+      last_frame_image: publicUrl,
+      image_urls: publicUrls(5),
+      aspect_ratio: enumString(
+        ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "auto"],
+        { default: "16:9" },
+      ),
+      duration: { type: "integer", minimum: 4, maximum: 30, default: 5 },
+      generate_audio: { type: "boolean", default: true },
+      seed: { type: "integer", minimum: 0 },
+    },
+  },
+  SkyreelsV4SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Skywork SkyReels V4 video generation (3-15s). Billed per second by mode (fast/std) and resolution (480p/720p/1080p).",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      mode: enumString(["fast", "std"], { default: "fast" }),
+      first_frame_image: publicUrl,
+      last_frame_image: publicUrl,
+      aspect_ratio: enumString(["16:9", "9:16", "1:1", "4:3", "3:4"], {
+        default: "16:9",
+      }),
+      resolution: enumString(["480p", "720p", "1080p"], { default: "720p" }),
+      duration: { type: "integer", minimum: 3, maximum: 15, default: 5 },
+      prompt_optimizer: { type: "boolean" },
+    },
+  },
+  Seedance20SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "ByteDance Seedance 2.0 multimodal video generation (4-15s, up to 4k). Billed per second by resolution: 480p = 147, 720p = 316, 1080p = 785, 4k = 1600 credits/s.",
+    properties: {
+      prompt: { type: "string", minLength: 3, maxLength: 20000 },
+      first_frame_image: publicUrl,
+      last_frame_image: publicUrl,
+      reference_image_urls: publicUrls(9),
+      reference_audio_urls: publicUrls(3),
+      aspect_ratio: enumString(
+        ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "adaptive"],
+        { default: "16:9" },
+      ),
+      resolution: enumString(["480p", "720p", "1080p", "4k"], {
+        default: "720p",
+      }),
+      duration: { type: "integer", minimum: 4, maximum: 15, default: 5 },
+      generate_audio: { type: "boolean", default: true },
+    },
+  },
+  Seedance20FastSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "ByteDance Seedance 2.0 Fast video generation (4-15s, 480p/720p). Billed per second by resolution: 480p = 91, 720p = 191 credits/s.",
+    properties: {
+      prompt: { type: "string", minLength: 3, maxLength: 20000 },
+      first_frame_image: publicUrl,
+      last_frame_image: publicUrl,
+      reference_image_urls: publicUrls(9),
+      reference_audio_urls: publicUrls(3),
+      aspect_ratio: enumString(
+        ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "adaptive"],
+        { default: "16:9" },
+      ),
+      resolution: enumString(["480p", "720p"], { default: "720p" }),
+      duration: { type: "integer", minimum: 4, maximum: 15, default: 5 },
+      generate_audio: { type: "boolean", default: true },
+    },
+  },
+  Seedance25SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "ByteDance Seedance 2.5 flagship video generation (4-30s, up to 4k, mp4/mov). Billed per second by resolution: 480p = 216, 720p = 485, 1080p = 1216, 4k = 1931 credits/s.",
+    properties: {
+      prompt: { type: "string", minLength: 3, maxLength: 20000 },
+      first_frame_image: publicUrl,
+      last_frame_image: publicUrl,
+      reference_image_urls: publicUrls(30),
+      reference_audio_urls: publicUrls(10),
+      aspect_ratio: enumString(
+        ["adaptive", "16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+        { default: "adaptive" },
+      ),
+      resolution: enumString(["480p", "720p", "1080p", "4k"], {
+        default: "720p",
+      }),
+      duration: { type: "integer", minimum: 4, maximum: 30, default: 5 },
+      generate_audio: { type: "boolean", default: true },
+      output_format: enumString(["mp4", "mov"], { default: "mp4" }),
+    },
+  },
+  Seedance25FlashSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "ByteDance Seedance 2.5 Flash video generation (4-30s, 480p/720p). Billed per second by resolution: 480p = 143, 720p = 316 credits/s.",
+    properties: {
+      prompt: { type: "string", minLength: 3, maxLength: 20000 },
+      first_frame_image: publicUrl,
+      last_frame_image: publicUrl,
+      reference_image_urls: publicUrls(10),
+      reference_audio_urls: publicUrls(5),
+      aspect_ratio: enumString(
+        ["adaptive", "16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+        { default: "adaptive" },
+      ),
+      resolution: enumString(["480p", "720p"], { default: "720p" }),
+      duration: { type: "integer", minimum: 4, maximum: 30, default: 5 },
+      generate_audio: { type: "boolean", default: true },
+      output_format: enumString(["mp4", "mov"], { default: "mp4" }),
+    },
+  },
+  KlingV4SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Kuaishou Kling v4 video generation (3-30s, SDR/HDR up to 4k; hdr rejected at 720p). Billed per second by resolution and dynamic_range.",
+    properties: {
+      prompt: charLimitedPrompt(8000),
+      first_frame_image: publicUrl,
+      keyframe_urls: publicUrls(8),
+      last_frame_image: publicUrl,
+      reference_image_urls: publicUrls(10),
+      aspect_ratio: enumString(
+        ["16:9", "9:16", "1:1", "21:9", "4:3", "3:4", "auto"],
+        { default: "16:9" },
+      ),
+      resolution: enumString(["720p", "1080p", "4k"], { default: "720p" }),
+      dynamic_range: enumString(["sdr", "hdr"], { default: "sdr" }),
+      duration: { type: "integer", minimum: 3, maximum: 30, default: 5 },
+    },
+    not: {
+      required: ["dynamic_range"],
+      properties: {
+        resolution: enumString(["720p"]),
+        dynamic_range: enumString(["hdr"]),
+      },
+    },
+  },
+  KlingV4FlashSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Kuaishou Kling v4 Flash 720p video generation (3-20s). Flat 132 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(8000),
+      first_frame_image: publicUrl,
+      reference_image_urls: publicUrls(10),
+      aspect_ratio: enumString(
+        ["16:9", "9:16", "1:1", "21:9", "4:3", "3:4", "auto"],
+        { default: "16:9" },
+      ),
+      duration: { type: "integer", minimum: 3, maximum: 20, default: 5 },
+    },
+  },
+  KlingVideoO1SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Kuaishou Kling Video O1 generation (5 or 10s). Billed per second by resolution: 720p = 130, 1080p = 173 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(2500),
+      first_frame_image: publicUrl,
+      last_frame_image: publicUrl,
+      reference_image_urls: publicUrls(7),
+      aspect_ratio: enumString(["16:9", "9:16", "1:1"], { default: "16:9" }),
+      resolution: enumString(["720p", "1080p"], { default: "720p" }),
+      duration: { type: "integer", enum: [5, 10], default: 5 },
+    },
+  },
+  LTX25ProSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Lightricks LTX 2.5 Pro text/image-to-video with native audio (6/8/10s, up to 50 fps). Billed per second by resolution: 720p = 111, 1080p = 157 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      image_url: publicUrl,
+      aspect_ratio: enumString(["16:9", "9:16", "1:1", "3:2", "2:3"], {
+        default: "16:9",
+      }),
+      resolution: enumString(["720p", "1080p"], { default: "1080p" }),
+      duration: { type: "integer", enum: [6, 8, 10], default: 6 },
+      fps: { type: "integer", enum: [24, 25, 48, 50], default: 24 },
+      seed: { type: "integer", minimum: 0 },
+    },
+  },
+  LTX25FastSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Lightricks LTX 2.5 Fast text/image/audio-to-video (6-20s; max 10s at 1440p or fps>=48). Billed per second by resolution: 720p = 84, 1080p = 120, 1440p = 176 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      image_url: publicUrl,
+      audio_url: publicUrl,
+      aspect_ratio: enumString(["16:9", "9:16", "1:1", "3:2", "2:3"], {
+        default: "16:9",
+      }),
+      resolution: enumString(["720p", "1080p", "1440p"], { default: "1080p" }),
+      duration: {
+        type: "integer",
+        enum: [6, 8, 10, 12, 14, 16, 18, 20],
+        default: 6,
+      },
+      fps: { type: "integer", enum: [24, 25, 48, 50], default: 24 },
+      seed: { type: "integer", minimum: 0 },
+    },
+  },
+  Wan30SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Alibaba Wan 3.0 multimodal video generation (2-30s). Billed per second by resolution: 480p = 65, 720p = 129, 1080p = 257 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(20000),
+      first_frame_image: publicUrl,
+      last_frame_image: publicUrl,
+      reference_image_urls: publicUrls(10),
+      reference_audio_urls: publicUrls(5),
+      aspect_ratio: enumString(
+        ["adaptive", "16:9", "9:16", "1:1", "4:3", "3:4"],
+        { default: "adaptive" },
+      ),
+      resolution: enumString(["480p", "720p", "1080p"], { default: "720p" }),
+      duration: { type: "integer", minimum: 2, maximum: 30, default: 5 },
+      generate_audio: { type: "boolean", default: true },
+      seed: { type: "integer", minimum: 0, maximum: 2147483647 },
+    },
+  },
+  Wan30PrimeSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Alibaba Wan 3.0 Prime flagship video generation (2-30s). Billed per second by resolution: 480p = 97, 720p = 194, 1080p = 388 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(20000),
+      first_frame_image: publicUrl,
+      last_frame_image: publicUrl,
+      reference_image_urls: publicUrls(10),
+      reference_audio_urls: publicUrls(5),
+      aspect_ratio: enumString(
+        ["adaptive", "16:9", "9:16", "1:1", "4:3", "3:4"],
+        { default: "adaptive" },
+      ),
+      resolution: enumString(["480p", "720p", "1080p"], { default: "720p" }),
+      duration: { type: "integer", minimum: 2, maximum: 30, default: 5 },
+      generate_audio: { type: "boolean", default: true },
+      seed: { type: "integer", minimum: 0, maximum: 2147483647 },
+    },
+  },
+  Wan27SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Alibaba Wan 2.7 text, image, and reference video generation (2-15s, max 10s with reference_image_urls). Billed per second by resolution: 720p = 124, 1080p = 185 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      first_frame_image: publicUrl,
+      last_frame_image: publicUrl,
+      reference_image_urls: publicUrls(5),
+      audio_url: publicUrl,
+      aspect_ratio: enumString(["16:9", "9:16", "1:1", "4:3", "3:4"], {
+        default: "16:9",
+      }),
+      resolution: enumString(["720p", "1080p"], { default: "720p" }),
+      duration: { type: "integer", minimum: 2, maximum: 15, default: 5 },
+      negative_prompt: optionalText(500),
+      prompt_extend: { type: "boolean" },
+      seed: { type: "integer", minimum: 0 },
+    },
+  },
+  Wan22SpeechToVideoSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt", "image_url", "audio_url"],
+    description:
+      "Alibaba Wan 2.2 Speech-to-Video portrait animation from speech audio (3-7s). Billed per second by resolution: 480p = 93, 580p = 139, 720p = 185 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(2000),
+      image_url: publicUrl,
+      audio_url: publicUrl,
+      resolution: enumString(["480p", "580p", "720p"], { default: "480p" }),
+      duration: { type: "integer", minimum: 3, maximum: 7, default: 5 },
+      negative_prompt: optionalText(500),
+      seed: { type: "integer", minimum: 0 },
+    },
+  },
+  Happyhorse11SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Alibaba HappyHorse 1.1 text, image, and reference video generation (3-15s). Billed per second by resolution: 720p = 174, 1080p = 224 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(2500),
+      image_url: publicUrl,
+      reference_image_urls: publicUrls(9),
+      aspect_ratio: enumString(
+        ["16:9", "9:16", "1:1", "4:3", "3:4", "4:5", "5:4", "21:9", "9:21"],
+        { default: "16:9" },
+      ),
+      resolution: enumString(["720p", "1080p"], { default: "720p" }),
+      duration: { type: "integer", minimum: 3, maximum: 15, default: 5 },
+    },
+    allOf: [
+      disallowPropertyGroupsTogether(["image_url"], ["reference_image_urls"]),
+    ],
+  },
+  ViduQ4SubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Vidu Q4 image-to-video and reference-to-video (requires either image_url or 1-15 reference_image_urls, mutually exclusive; 3-16s, up to 4k). Billed per second by resolution: 540p = 56, 720p = 117, 1080p = 148, 2k = 234, 4k = 480 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      image_url: publicUrl,
+      reference_image_urls: publicUrls(15),
+      reference_audio_urls: publicUrls(3),
+      aspect_ratio: enumString(["16:9", "9:16", "1:1", "4:3", "3:4"], {
+        default: "16:9",
+      }),
+      resolution: enumString(["540p", "720p", "1080p", "2k", "4k"], {
+        default: "720p",
+      }),
+      duration: { type: "integer", minimum: 3, maximum: 16, default: 5 },
+      generate_audio: { type: "boolean", default: true },
+    },
+    oneOf: [
+      hasProperty("image_url"),
+      {
+        required: ["reference_image_urls"],
+        properties: { reference_image_urls: { minItems: 1 } },
+      },
+    ],
+    allOf: [
+      disallowPropertyGroupsTogether(["image_url"], ["reference_image_urls"]),
+    ],
+  },
+  ViduQ3ProSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Vidu Q3 Pro text/image-to-video (1-16s, aspect_ratio rejected when image_urls is set). Billed per second by resolution: 540p = 108, 720p = 231, 1080p = 247 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      image_urls: publicUrls(2),
+      aspect_ratio: enumString(["16:9", "9:16", "4:3", "3:4", "1:1"], {
+        default: "16:9",
+      }),
+      resolution: enumString(["540p", "720p", "1080p"], { default: "720p" }),
+      duration: { type: "integer", minimum: 1, maximum: 16, default: 5 },
+      generate_audio: { type: "boolean", default: true },
+      seed: { type: "integer", minimum: 0 },
+    },
+  },
+  ViduQ3TurboSubmitRequest: {
+    type: "object",
+    additionalProperties: false,
+    required: ["prompt"],
+    description:
+      "Vidu Q3 Turbo fast text/image-to-video (1-16s, aspect_ratio rejected when image_urls is set). Billed per second by resolution: 540p = 54, 720p = 93, 1080p = 100 credits/s.",
+    properties: {
+      prompt: charLimitedPrompt(5000),
+      image_urls: publicUrls(2),
+      aspect_ratio: enumString(["16:9", "9:16", "4:3", "3:4", "1:1"], {
+        default: "16:9",
+      }),
+      resolution: enumString(["540p", "720p", "1080p"], { default: "720p" }),
+      duration: { type: "integer", minimum: 1, maximum: 16, default: 5 },
+      generate_audio: { type: "boolean", default: true },
+      seed: { type: "integer", minimum: 0 },
     },
   },
 });

@@ -1,0 +1,25 @@
+---
+title: "提交 LTX 2.5 Pro 任务"
+description: "POST LTX 2.5 Pro 原生有声文生视频或图生视频任务"
+openapi: "POST /api/v1/task/submit/ltx-2.5-pro"
+---
+
+## 提交任务
+
+`prompt` 必填（1–5,000 个字符）。文生视频省略 `image_url`，图生视频传入公网 HTTP(S) `image_url`。`resolution` 支持 `720p` 或 `1080p`（默认），`duration` 支持 `6`（默认）、`8` 或 `10` 秒，`fps` 支持 `24`（默认）、`25`、`48` 或 `50`。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/ltx-2.5-pro \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "阳光洒满的阁楼排练室里，大提琴手拉动琴弓演奏",
+    "aspect_ratio": "16:9",
+    "resolution": "1080p",
+    "duration": 6,
+    "fps": 24
+  }'
+```
+
+网关按秒计费（含原生音频）：720p = 111、1080p = 157 积分/秒。具体积分以 `/pricing` 为准。

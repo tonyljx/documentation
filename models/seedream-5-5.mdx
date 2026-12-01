@@ -1,0 +1,65 @@
+---
+title: "Seedream 5.5"
+description: "Generate or edit images up to 3K with transparent background support using ByteDance Seedream 5.5"
+icon: "image"
+---
+
+## Seedream 5.5
+
+Seedream 5.5 (`seedream-5.5`) is ByteDance Seed's latest flagship image generation and multi-reference editing model, adding native `background` transparency (`transparent`, `opaque`, or `auto`), up to 10 reference images, and output up to `3K`.
+
+Pay attention to two validation rules: explicit `aspect_ratio: "auto"` is only valid for image-to-image at `1K`, `1.5K`, or `2K` (rejected when `image_urls` is empty or `resolution` is `3K`), and `background: "transparent"` requires `output_format: "png"`. Each reference image adds **+12 credits**.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Text from 5 to 5,000 characters |
+| `image_urls` | No | Up to 10 public HTTP(S) image URLs (+12 credits per reference image) |
+| `aspect_ratio` | No | Default `1:1` on text-to-image or `3K`, `auto` on image-to-image at `1K`/`1.5K`/`2K`. Accepted: `auto`, `1:1`, `4:3`, `3:4`, `16:9`, `9:16`, `2:3`, `3:2`, `21:9` (explicit `auto` rejected without `image_urls` or at `3K`) |
+| `resolution` | No | `1K`, `1.5K`, `2K` (default), `3K` (case-insensitive) |
+| `output_format` | No | `png` (default) or `jpeg` |
+| `background` | No | `auto` (default), `transparent` (requires `png`), `opaque` |
+
+```json
+{
+  "prompt": "3D enamel mascot sticker holding a glowing lantern with crisp die-cut border",
+  "aspect_ratio": "1:1",
+  "resolution": "2K",
+  "output_format": "png",
+  "background": "transparent"
+}
+```
+
+Submit to `POST /api/v1/task/submit/seedream-5.5`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 49
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Resolution | Base credits per image | Reference image surcharge |
+| --- | --- | --- |
+| 1K / 1.5K | 28 | +12 credits per `image_urls` item |
+| 2K | 49 | +12 credits per `image_urls` item |
+| 3K | 110 | +12 credits per `image_urls` item |
+
+<Note>
+  Total credits = base resolution tier + `12 × image_urls.length` (for example, `2K` with 2 reference images costs 49 + 24 = 73 credits). `/pricing` remains the current source of truth.
+</Note>
+
+See the [Seedream 5.5 API reference](/api-reference/endpoint/submit-seedream-5-5) for the machine-readable Schema.

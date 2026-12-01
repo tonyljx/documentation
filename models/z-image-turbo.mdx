@@ -1,0 +1,56 @@
+---
+title: "Z-Image Turbo"
+description: "Generate ultra-fast, ultra-low-cost text-to-image visuals with Alibaba Z-Image Turbo"
+icon: "image"
+---
+
+## Z-Image Turbo
+
+Z-Image Turbo (`z-image-turbo`) is Alibaba Tongyi's distilled fast text-to-image model built for instant thumbnails, storyboard drafts, and high-volume batch generation at just **6 credits** per image.
+
+Each accepted request produces one image from text. Z-Image Turbo is text-to-image only and does not accept reference images.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–1,000 characters |
+| `aspect_ratio` | No | `1:1` (default), `4:3`, `3:4`, `16:9`, `9:16` |
+
+```json
+{
+  "prompt": "Minimalist watercolor postcard of a coastal lighthouse at sunset",
+  "aspect_ratio": "16:9"
+}
+```
+
+Submit to `POST /api/v1/task/submit/z-image-turbo`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 6
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Tier | Credits per image |
+| --- | --- |
+| Standard | 6 |
+
+<Note>
+  Each request produces one image at a flat 6 credits regardless of `aspect_ratio`. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Z-Image Turbo API reference](/api-reference/endpoint/submit-z-image-turbo) for the machine-readable Schema.

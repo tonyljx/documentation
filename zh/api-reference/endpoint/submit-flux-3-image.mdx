@@ -1,0 +1,24 @@
+---
+title: "提交 FLUX.3 任务"
+description: "POST Black Forest Labs FLUX.3 图像生成或编辑任务"
+openapi: "POST /api/v1/task/submit/flux-3-image"
+---
+
+## 提交任务
+
+`prompt` 必填。文生图时省略 `image_urls`；图片编辑时最多传入 8 个公网 HTTP(S) 图片 URL。`resolution` 可选 `768sq`、`1k`（默认）、`1.5k`、`2k` 或 `4k`（不接受 `negative_prompt` 与像素 `size` 字符串）。每个被接受的请求生成一张图片。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/flux-3-image \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "黄昏时悬挑于北欧峡湾之上的玻璃图书馆建筑摄影",
+    "aspect_ratio": "21:9",
+    "resolution": "2k",
+    "grounding": true
+  }'
+```
+
+网关按 `resolution` 每张计费：768sq = 51、1k = 60、1.5k = 87、2k = 124、4k = 748 积分。参考图不影响价格。具体积分以 `/pricing` 为准。 完整参数说明请查看 [FLUX.3 模型指南](/zh/models/flux-3-image)。

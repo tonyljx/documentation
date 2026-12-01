@@ -1,0 +1,57 @@
+---
+title: "Grok Imagine Image 2.0"
+description: "使用 xAI Grok Imagine Image 2.0 生成或编辑一张图片"
+icon: "image"
+---
+
+## Grok Imagine Image 2.0
+
+Grok Imagine Image 2.0 是 xAI 的图像生成与编辑模型，擅长富有表现力的光影、电影感人像与高遵循度的局部修改。文生图时省略 `image_urls`；图片编辑时最多传入 5 张公网 HTTP(S) 图片。
+
+每个被接受的请求生成一张图片，采用固定单价计费。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–5,000 个字符 |
+| `image_urls` | 否 | 最多 5 个公网 HTTP(S) 图片 URL |
+| `aspect_ratio` | 否 | `1:1`（默认）、`16:9`、`9:16`、`3:2`、`2:3`、`4:3`、`3:4` |
+
+```json
+{
+  "prompt": "黄昏沙漠沙丘中伫立的宇航员戏剧感肖像，温暖轮廓光",
+  "aspect_ratio": "3:2"
+}
+```
+
+提交到 `POST /api/v1/task/submit/grok-imagine-image-2`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 29
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 档位 | 每张积分 |
+| --- | --- |
+| Standard | 29 |
+
+<Note>
+  每个请求生成一张图片，固定消耗 29 积分，`aspect_ratio` 与参考图数量不影响价格。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Grok Imagine Image 2.0 API 参考](/zh/api-reference/endpoint/submit-grok-imagine-image-2)。

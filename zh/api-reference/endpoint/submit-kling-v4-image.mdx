@@ -1,0 +1,26 @@
+---
+title: "提交 Kling v4 Image 任务"
+description: "POST Kling v4 Image 2K/4K/8K 图像生成或多参考图任务"
+openapi: "POST /api/v1/task/submit/kling-v4-image"
+---
+
+## 提交任务
+
+`prompt` 必填。文生图时省略 `image_urls`；多参考图引导时最多传入 10 个公网 HTTP(S) URL。`resolution` 可选 `2k`（默认）、`4k` 或 `8k`。每个被接受的请求生成一张图片。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/kling-v4-image \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "日出时分未来感高山科研站宽银幕电影感摄影，雪地纹理清晰",
+    "image_urls": [
+      "https://example.com/station-sketch.jpg"
+    ],
+    "aspect_ratio": "21:9",
+    "resolution": "4k"
+  }'
+```
+
+网关按 `resolution` 每张计费（2k = 87、4k = 131、8k = 218 积分），且 `image_urls` 中每张参考图加收 4 积分。具体积分以 `/pricing` 为准。 完整参数说明请查看 [Kling v4 Image 模型指南](/zh/models/kling-v4-image)。

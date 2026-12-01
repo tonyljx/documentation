@@ -1,0 +1,59 @@
+---
+title: "Wan 2.7"
+description: "Generate 2-15 second Wan 2.7 videos at 720p or 1080p from text, first/last frames, or up to 5 reference images with optional audio guidance"
+icon: "video"
+---
+
+## Wan 2.7
+
+Wan 2.7 belongs to Alibaba's Wan video family and unifies text-to-video, first/last-frame image-to-video, and multi-subject reference-to-video under `wan-2.7` with optional audio conditioning at 720p or 1080p.
+
+- **Text-to-video**: provide `prompt` (and optional `audio_url`) without image inputs.
+- **Image-to-video**: pass `first_frame_image` (plus optional `last_frame_image` and driving `audio_url`) for 2–15 second frame-guided clips.
+- **Reference-to-video**: pass 1–5 URLs in `reference_image_urls` (plus optional `first_frame_image` and voice `audio_url`) for 2–10 second subject-consistent clips.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, at most 5,000 characters |
+| `first_frame_image` | No | Public HTTP(S) URL for the opening frame |
+| `last_frame_image` | No | Public HTTP(S) URL for the closing frame. Requires `first_frame_image` and cannot be combined with `reference_image_urls` |
+| `reference_image_urls` | No | 1–5 public HTTP(S) reference image URLs |
+| `audio_url` | No | Public HTTP(S) audio URL for background/driving/reference voice conditioning |
+| `aspect_ratio` | No | `16:9` (default), `9:16`, `1:1`, `4:3`, `3:4` |
+| `resolution` | No | `720p` (default) or `1080p` |
+| `duration` | No | Integer seconds from `2` to `15`, default `5`. Maximum `10` when `reference_image_urls` is provided |
+| `negative_prompt` | No | At most 500 characters |
+| `prompt_extend` | No | `true` or `false` for smart prompt expansion |
+| `seed` | No | Integer `0` or greater |
+
+Each request produces one video. Reference images and `audio_url` do not add surcharges.
+
+```json
+{
+  "prompt": "A chef plates handmade ramen in a cozy wooden kitchen, steam rising under warm pendant lights",
+  "reference_image_urls": [
+    "https://example.com/chef-character.jpg",
+    "https://example.com/ramen-bowl.jpg"
+  ],
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "duration": 6
+}
+```
+
+Submit to `POST /api/v1/task/submit/wan-2.7`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+### Pricing
+
+| Resolution | Credits per second |
+| --- | --- |
+| 720p | 124 |
+| 1080p | 185 |
+
+<Note>
+  Example: a 5-second 720p video costs 124 × 5 = 620 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Wan 2.7 API reference](/api-reference/endpoint/submit-wan-2-7) for the machine-readable Schema.

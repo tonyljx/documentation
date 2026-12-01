@@ -1,0 +1,54 @@
+---
+title: "HappyHorse 1.1"
+description: "使用 HappyHorse 1.1 从文本、首帧图或最多 9 张参考图生成 3–15 秒 720p/1080p 电影感视频"
+icon: "video"
+---
+
+## HappyHorse 1.1
+
+HappyHorse 1.1（`happyhorse-1.1`）是阿里巴巴推出的高表现力电影感视频生成模型，支持 3–15 秒文生视频、单图动态化与最多 9 张参考图融合生视频，并提供包括超宽屏 `21:9` 与竖屏 `9:21` 在内的 9 种画幅比例。
+
+- **文生视频**：省略 `image_url` 与 `reference_image_urls`。
+- **图生视频**：传入 `image_url` 作为起始帧（输出画幅跟随输入图片）。
+- **参考生视频**：在 `reference_image_urls` 中传入 1–9 张参考图（与 `image_url` 互斥），将角色、道具与场景融合进同一镜头。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，最多 2,500 个字符 |
+| `image_url` | 否 | 首帧图片公网 HTTP(S) URL；与 `reference_image_urls` 互斥 |
+| `reference_image_urls` | 否 | 1–9 个参考图公网 HTTP(S) URL；与 `image_url` 互斥 |
+| `aspect_ratio` | 否 | `16:9`（默认）、`9:16`、`1:1`、`4:3`、`3:4`、`4:5`、`5:4`、`21:9`、`9:21`；设置 `image_url` 时忽略 |
+| `resolution` | 否 | `720p`（默认）或 `1080p` |
+| `duration` | 否 | `3`–`15` 的整数秒，默认 `5` |
+
+每次请求生成一段视频，参考图不额外收费。
+
+```json
+{
+  "prompt": "黄昏时刻骑行者沿着海边悬崖公路疾驰，海浪水雾在夕阳下闪耀",
+  "reference_image_urls": [
+    "https://example.com/cyclist.jpg",
+    "https://example.com/coastal-road.jpg"
+  ],
+  "aspect_ratio": "21:9",
+  "resolution": "1080p",
+  "duration": 6
+}
+```
+
+提交至 `POST /api/v1/task/submit/happyhorse-1.1`。保存返回的 `data.task_id`，并通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+### 计费
+
+| 分辨率 | 积分/秒 |
+| --- | --- |
+| 720p | 174 |
+| 1080p | 224 |
+
+<Note>
+  示例：5 秒 720p 视频消耗 174 × 5 = 870 积分。实时费率以 `/pricing` 为准。
+</Note>
+
+机器可读 Schema 请查看 [HappyHorse 1.1 API 参考](/zh/api-reference/endpoint/submit-happyhorse-1-1)。

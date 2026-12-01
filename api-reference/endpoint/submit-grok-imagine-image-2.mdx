@@ -1,0 +1,22 @@
+---
+title: "Submit Grok Imagine Image 2.0 task"
+description: "POST an xAI Grok Imagine Image 2.0 text-to-image or image editing task"
+openapi: "POST /api/v1/task/submit/grok-imagine-image-2"
+---
+
+## Submit task
+
+`prompt` is required. Omit `image_urls` for text-to-image, or provide up to 5 public HTTP(S) image URLs for editing. Note that `auto` is not an accepted `aspect_ratio` value; omit `aspect_ratio` to use the `1:1` default. Each accepted request produces one image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/grok-imagine-image-2 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Dramatic twilight portrait of an astronaut standing in desert dunes, warm rim light",
+    "aspect_ratio": "3:2"
+  }'
+```
+
+The gateway charges a flat 29 credits per image. Read `/pricing` for the current amount. See the [Grok Imagine Image 2.0 model guide](/models/grok-imagine-image-2) for full parameter details.

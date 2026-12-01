@@ -1,0 +1,69 @@
+---
+title: "FLUX.3 Video"
+description: "Generate 5-20 second FLUX.3 Video clips with audio from text or up to 10 keyframes in Draft, HD, or FHD"
+icon: "video"
+---
+
+## FLUX.3 Video
+
+FLUX.3 Video is Black Forest Labs' multimodal video generation model. Use `flux-3-video` for text-to-video or multi-keyframe video generation from 5 to 20 seconds in Draft (720p), HD (720p), or FHD (1080p), with audio enabled by default.
+
+- **Text-to-video**: omit `image_urls`.
+- **Keyframe-guided video**: pass 1–10 public HTTP(S) keyframe image URLs in `image_urls`.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–5,000 characters |
+| `image_urls` | No | 0–10 public HTTP(S) keyframe image URLs |
+| `aspect_ratio` | No | `auto` (default), `21:9`, `2:1`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16` |
+| `resolution` | No | `draft` (720p draft), `hd` (720p, default), or `fhd` (1080p) |
+| `duration` | No | Integer seconds from `5` to `20`, default `5` |
+| `generate_audio` | No | `true` (default) or `false`. Does not change per-second credits |
+| `safety_tolerance` | No | Integer from `0` to `4` |
+
+Each request produces one video.
+
+```json
+{
+  "prompt": "A glass-walled studio overlooking a fjord during a winter storm, waves crashing below, steady tracking camera",
+  "aspect_ratio": "16:9",
+  "resolution": "hd",
+  "duration": 5,
+  "generate_audio": true
+}
+```
+
+Submit to `POST /api/v1/task/submit/flux-3-video`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "2e50a8c1-7d34-4b92-8f10-3a69d4c2b809",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/flux-3-video.mp4"],
+    "error": "",
+    "credits_deducted": 1155
+  },
+  "request_id": "8c17b4e0-29f1-4a53-9d08-6f23e1b7a910"
+}
+```
+
+### Pricing
+
+FLUX.3 Video is billed per second by `resolution`. Keyframe images and `generate_audio` do not change the price.
+
+| Resolution | Output tier | Credits per second |
+| --- | --- | --- |
+| `draft` | Draft (720p) | 93 |
+| `hd` | HD (720p) | 231 |
+| `fhd` | FHD (1080p) | 370 |
+
+<Note>
+  Example: the default 5-second `hd` (720p) video costs 231 × 5 = 1,155 credits; a 5-second `draft` video costs 93 × 5 = 465 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [FLUX.3 Video API reference](/api-reference/endpoint/submit-flux-3-video) for the machine-readable Schema.

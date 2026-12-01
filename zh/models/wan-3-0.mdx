@@ -1,0 +1,57 @@
+---
+title: "Wan 3.0"
+description: "使用 Wan 3.0 从文本、首尾帧或参考图文音生成 2–30 秒有声多模态视频"
+icon: "video"
+---
+
+## Wan 3.0
+
+Wan 3.0 是阿里巴巴推出的多模态长时长视频生成模型，支持 480p、720p 与 1080p 下 2–30 秒的视频生成。`wan-3.0` 同时覆盖文生视频、首尾帧过渡，以及最多 10 张参考图与 5 段参考音频的多参考生成，参考素材与原生音轨均不额外加收积分。
+
+- **文生视频**：仅提供 `prompt`，不传图片输入。
+- **首帧 / 首尾帧**：设置 `first_frame_image`，可按需补充 `last_frame_image`。
+- **多参考生成**：在 `reference_image_urls` 中传 1–10 个 URL（与 `first_frame_image` 互斥），并可在 `reference_audio_urls` 中传最多 5 段音频。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，最多 20,000 个字符 |
+| `first_frame_image` | 否 | 首帧公网 HTTP(S) URL；与 `reference_image_urls` 互斥 |
+| `last_frame_image` | 否 | 尾帧公网 HTTP(S) URL；需同时提供 `first_frame_image` |
+| `reference_image_urls` | 否 | 1–10 个参考图公网 HTTP(S) URL；与 `first_frame_image` 互斥 |
+| `reference_audio_urls` | 否 | 1–5 个参考音频公网 HTTP(S) URL |
+| `aspect_ratio` | 否 | `adaptive`（默认）、`16:9`、`9:16`、`1:1`、`4:3`、`3:4` |
+| `resolution` | 否 | `480p`、`720p`（默认）或 `1080p` |
+| `duration` | 否 | `2`–`30` 的整数秒，默认 `5` |
+| `generate_audio` | 否 | `true`（默认）或 `false`，不影响价格 |
+| `seed` | 否 | `0`–`2147483647` 的整数 |
+
+每次请求生成一段视频。为保证提交前确定性预扣积分，不开放参考视频输入与自动时长（`-1`）。
+
+```json
+{
+  "prompt": "清晨薄雾笼罩的高山脊线上，旅人缓步前行，山风吹拂高草发出沙沙声",
+  "first_frame_image": "https://example.com/ridge-start.jpg",
+  "resolution": "720p",
+  "duration": 10,
+  "aspect_ratio": "16:9",
+  "generate_audio": true
+}
+```
+
+提交至 `POST /api/v1/task/submit/wan-3.0`。保存返回的 `data.task_id`，并通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+### 计费
+
+| 分辨率 | 积分/秒 |
+| --- | --- |
+| 480p | 65 |
+| 720p | 129 |
+| 1080p | 257 |
+
+<Note>
+  示例：10 秒 720p 视频消耗 129 × 10 = 1,290 积分，音频开关与参考图/音频不额外收费。实时费率以 `/pricing` 为准。
+</Note>
+
+机器可读 Schema 请查看 [Wan 3.0 API 参考](/zh/api-reference/endpoint/submit-wan-3-0)。

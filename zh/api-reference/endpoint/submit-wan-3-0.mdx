@@ -1,0 +1,25 @@
+---
+title: "提交 Wan 3.0 任务"
+description: "POST Wan 3.0 文生视频、首尾帧或多参考视频任务"
+openapi: "POST /api/v1/task/submit/wan-3.0"
+---
+
+## 提交任务
+
+`prompt` 必填。首尾帧模式使用 `first_frame_image`（可搭配 `last_frame_image`），多参考模式使用 `reference_image_urls`（最多 10 张），并可附带 `reference_audio_urls`（最多 5 段）。`resolution` 为 `480p`、`720p`（默认）或 `1080p`；`duration` 为 `2`–`30` 秒（默认 `5`）。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/wan-3.0 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "细雨敲窗，木质窗台上的青瓷茶杯升起袅袅热气",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "duration": 5,
+    "generate_audio": true
+  }'
+```
+
+网关按秒计费：480p = 65、720p = 129、1080p = 257 积分/秒，音频与参考素材不额外收费。实时费率以 `/pricing` 为准。

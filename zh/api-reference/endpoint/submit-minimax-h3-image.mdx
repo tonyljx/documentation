@@ -1,0 +1,27 @@
+---
+title: "提交 MiniMax H3 Image 任务"
+description: "POST MiniMax H3 Image 图像生成或多参考图编辑任务"
+openapi: "POST /api/v1/task/submit/minimax-h3-image"
+---
+
+## 提交任务
+
+`prompt` 必填。文生图时省略 `image_urls`；多图编辑时最多传入 16 个公网 HTTP(S) 图片 URL。`resolution` 可选 `1K`、`2K`（默认）或 `4K`。每个被接受的请求生成一张图片。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/minimax-h3-image \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "阳光照射的清水混凝土画廊时尚画册人像，自然细腻肤质",
+    "image_urls": [
+      "https://example.com/jacket-ref.jpg"
+    ],
+    "aspect_ratio": "3:4",
+    "resolution": "2K",
+    "output_format": "png"
+  }'
+```
+
+网关按 `resolution` 每张计费（1K/2K = 14、4K = 43 积分），且 `image_urls` 中每张参考图加收 4 积分。具体积分以 `/pricing` 为准。 完整参数说明请查看 [MiniMax H3 Image 模型指南](/zh/models/minimax-h3-image)。

@@ -1,0 +1,60 @@
+---
+title: "Vidu Q4"
+description: "使用 Vidu Q4 从起始图或最多 15 张参考图生成 3–16 秒有声视频，支持 540p 至 4K 分辨率"
+icon: "video"
+---
+
+## Vidu Q4
+
+Vidu Q4（`vidu-q4`）是 Vidu 旗舰级视觉条件视频生成模型，支持 540p、720p、1080p、2K 与 4K 分辨率及 3–16 秒时长，默认附带同步音轨。`vidu-q4` **仅支持图生视频与多参考生视频**（至少需提供 1 张图片；纯文生视频请使用 [Vidu Q3 Pro](/zh/models/vidu-q3-pro) 或 [Vidu Q3 Turbo](/zh/models/vidu-q3-turbo)）。
+
+- **图生视频**：传入 `image_url` 将起始帧动态化。
+- **多参考生视频**：在 `reference_image_urls` 中传入 1–15 张参考图（与 `image_url` 互斥），并可在 `reference_audio_urls` 中附带最多 3 段 MP3 音频。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，最多 5,000 个字符 |
+| `image_url` | 与 `reference_image_urls` 二选一必填 | 首帧图片公网 HTTP(S) URL；与 `reference_image_urls` 互斥 |
+| `reference_image_urls` | 与 `image_url` 二选一必填 | 1–15 个参考图公网 HTTP(S) URL；与 `image_url` 互斥 |
+| `reference_audio_urls` | 否 | 1–3 个公网 HTTP(S) MP3 音频 URL；仅多参考模式可用 |
+| `aspect_ratio` | 否 | `16:9`（默认）、`9:16`、`1:1`、`4:3`、`3:4`；适用于多参考模式 |
+| `resolution` | 否 | `540p`、`720p`（默认）、`1080p`、`2k` 或 `4k` |
+| `duration` | 否 | `3`–`16` 的整数秒，默认 `5` |
+| `generate_audio` | 否 | `true`（默认）或 `false`，不影响价格 |
+
+每次请求生成一段视频，参考图、参考音频与生成音轨均不额外收费。
+
+```json
+{
+  "prompt": "两名探险者走过阳光照射的峡谷瀑布高空索桥",
+  "reference_image_urls": [
+    "https://example.com/explorer-a.jpg",
+    "https://example.com/explorer-b.jpg",
+    "https://example.com/canyon-bridge.jpg"
+  ],
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "duration": 6,
+  "generate_audio": true
+}
+```
+
+提交至 `POST /api/v1/task/submit/vidu-q4`。保存返回的 `data.task_id`，并通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+### 计费
+
+| 分辨率 | 积分/秒 |
+| --- | --- |
+| 540p | 56 |
+| 720p | 117 |
+| 1080p | 148 |
+| 2K | 234 |
+| 4K | 480 |
+
+<Note>
+  示例：5 秒 1080p 视频消耗 148 × 5 = 740 积分。实时费率以 `/pricing` 为准。
+</Note>
+
+机器可读 Schema 请查看 [Vidu Q4 API 参考](/zh/api-reference/endpoint/submit-vidu-q4)。

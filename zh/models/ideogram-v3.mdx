@@ -1,0 +1,70 @@
+---
+title: "Ideogram V3"
+description: "使用 Ideogram V3 生成、重混或蒙版编辑高精度排版设计与写实图像"
+icon: "image"
+---
+
+## Ideogram V3
+
+Ideogram V3 擅长平面设计、海报、徽标与精准嵌入文字的写实摄影。同一个 model key（`ideogram-v3`）支持三种工作流：
+
+- **文生图**：省略 `image_url` 与 `mask_url`。
+- **图像重混（Remix）**：传入 `image_url`（可搭配 `strength`），不传 `mask_url`。
+- **蒙版局部编辑（Edit）**：同时传入 `image_url` 与 `mask_url`（不可同时设置 `strength`）。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–5,000 个字符 |
+| `rendering_speed` | 否 | `TURBO`、`BALANCED`（默认）、`QUALITY`（不区分大小写） |
+| `style` | 否 | `AUTO`（默认）、`GENERAL`、`REALISTIC`、`DESIGN`（不区分大小写） |
+| `image_size` | 否 | `square`、`square_hd`（默认）、`portrait_4_3`、`portrait_16_9`、`landscape_4_3`、`landscape_16_9` |
+| `image_url` | 否 | 用于重混或蒙版编辑的公网 HTTP(S) 图片 URL |
+| `mask_url` | 否 | 公网 HTTP(S) 蒙版 URL；依赖 `image_url`，且不能与 `strength` 同时传入 |
+| `strength` | 否 | 重混强度浮点数 `0.01`–`1.0`；依赖 `image_url`，且不能与 `mask_url` 同时传入 |
+| `expand_prompt` | 否 | `true` 或 `false` |
+| `negative_prompt` | 否 | 最多 5,000 个字符 |
+| `seed` | 否 | 非负整数（`>= 0`） |
+
+```json
+{
+  "prompt": "印有“AUTUMN JAZZ NIGHT”字样的复古凸版印刷爵士音乐会海报，配有黄铜小号插画",
+  "rendering_speed": "BALANCED",
+  "style": "DESIGN",
+  "image_size": "portrait_4_3"
+}
+```
+
+提交到 `POST /api/v1/task/submit/ideogram-v3`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 54
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 渲染速度 (`rendering_speed`) | 每张积分 |
+| --- | --- |
+| Turbo (`TURBO`) | 27 |
+| Balanced (`BALANCED`) | 54 |
+| Quality (`QUALITY`) | 77 |
+
+<Note>
+  每个请求生成一张图片。`style`、`image_size`、重混与蒙版编辑模式不影响价格。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Ideogram V3 API 参考](/zh/api-reference/endpoint/submit-ideogram-v3)。

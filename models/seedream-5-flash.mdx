@@ -1,0 +1,61 @@
+---
+title: "Seedream 5.0 Flash"
+description: "Generate or edit fast 1K, 1.5K, and 2K images with ByteDance Seedream 5.0 Flash"
+icon: "image"
+---
+
+## Seedream 5.0 Flash
+
+Seedream 5.0 Flash (`seedream-5-flash`) is ByteDance Seed's low-latency image model for rapid ideation, social graphics, and multi-reference edits up to `2K`.
+
+Omit `image_urls` for text-to-image, or pass up to 10 public HTTP(S) reference images. `1K`, `1.5K`, and `2K` all share a flat **25 credits** per image.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Text from 4 to 5,000 characters |
+| `image_urls` | No | Up to 10 public HTTP(S) image URLs |
+| `aspect_ratio` | No | `1:1` (default), `4:3`, `3:4`, `16:9`, `9:16`, `2:3`, `3:2`, `21:9` |
+| `resolution` | No | `1K` (default), `1.5K`, `2K` (case-insensitive) |
+| `output_format` | No | `jpeg` (default) or `png` |
+
+```json
+{
+  "prompt": "Vibrant street food stall illustration in Taipei night market, warm lantern glow",
+  "aspect_ratio": "16:9",
+  "resolution": "2K",
+  "output_format": "jpeg"
+}
+```
+
+Submit to `POST /api/v1/task/submit/seedream-5-flash`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 25
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Resolution | Credits per image |
+| --- | --- |
+| 1K / 1.5K / 2K | 25 |
+
+<Note>
+  Each request produces one image at a flat 25 credits across `1K`, `1.5K`, and `2K`, with no surcharge for reference images. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Seedream 5.0 Flash API reference](/api-reference/endpoint/submit-seedream-5-flash) for the machine-readable Schema.

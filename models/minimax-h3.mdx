@@ -1,0 +1,66 @@
+---
+title: "MiniMax H3"
+description: "Generate 4-15 second MiniMax H3 videos with stereo audio from text or first/last frames at 768p or 2K"
+icon: "video"
+---
+
+## MiniMax H3
+
+MiniMax H3 is MiniMax's flagship video generation model with built-in stereo audio. Use `minimax-h3` for text-to-video or first/last-frame image-to-video from 4 to 15 seconds at 768p or 2K.
+
+- **Text-to-video**: omit `first_frame_image` and `last_frame_image`; `aspect_ratio` controls framing.
+- **Image-to-video**: pass `first_frame_image`, with optional `last_frame_image` for end-frame control. Framing follows the input image.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–5,000 characters |
+| `first_frame_image` | No | Public HTTP(S) URL for the start frame |
+| `last_frame_image` | No | Public HTTP(S) URL for the end frame; requires `first_frame_image` |
+| `aspect_ratio` | No | `16:9` (default), `9:16`, `1:1`, `4:3`, `3:4`, `21:9`. Applies to text-to-video |
+| `resolution` | No | `768p` (default) or `2k` (case-insensitive) |
+| `duration` | No | Integer seconds from `4` to `15`, default `6` |
+
+Each request produces one video with stereo audio included at no extra cost.
+
+```json
+{
+  "prompt": "An express train curving across a snowy alpine viaduct at twilight, warm cabin windows glowing",
+  "aspect_ratio": "21:9",
+  "resolution": "768p",
+  "duration": 6
+}
+```
+
+Submit to `POST /api/v1/task/submit/minimax-h3`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "9f20e4a1-6d38-4b11-8e52-71c39a0d4f03",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/minimax-h3.mp4"],
+    "error": "",
+    "credits_deducted": 372
+  },
+  "request_id": "1d84c9b0-32a7-4e60-9b18-50f72e1a8c04"
+}
+```
+
+### Pricing
+
+MiniMax H3 is billed per second by resolution, with stereo audio included.
+
+| Resolution | Credits per second |
+| --- | --- |
+| 768p | 62 |
+| 2k | 100 |
+
+<Note>
+  Example: the default 6-second 768p video costs 62 × 6 = 372 credits; a 6-second 2K video costs 100 × 6 = 600 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [MiniMax H3 API reference](/api-reference/endpoint/submit-minimax-h3) for the machine-readable Schema.

@@ -1,0 +1,72 @@
+---
+title: "Gemini Omni 1.2 Flash"
+description: "Generate 3-15 second Gemini Omni 1.2 Flash videos from text, first/last frames, or up to 6 reference images at 360p to 4K"
+icon: "video"
+---
+
+## Gemini Omni 1.2 Flash
+
+Gemini Omni 1.2 Flash is Google's multimodal video generation model. Use `gemini-omni-1.2-flash` for text-to-video, first-frame / first-and-last-frame transitions, or multi-reference video generation across 360p, 720p, 1080p, and 4K, billed per second.
+
+- **Text-to-video**: omit `first_frame_image`, `last_frame_image`, and `image_urls`.
+- **First / last frame**: pass `first_frame_image`, with optional `last_frame_image` (`duration` is capped at `10` seconds when `last_frame_image` is set).
+- **Reference-to-video**: pass 1–6 public HTTP(S) URLs in `image_urls` (mutually exclusive with `first_frame_image` and `last_frame_image`).
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–20,000 characters |
+| `first_frame_image` | No | Public HTTP(S) URL for the start frame. Mutually exclusive with `image_urls` |
+| `last_frame_image` | No | Public HTTP(S) URL for the end frame. Requires `first_frame_image`; mutually exclusive with `image_urls` |
+| `image_urls` | No | 0–6 public HTTP(S) reference image URLs. Mutually exclusive with `first_frame_image` / `last_frame_image` |
+| `aspect_ratio` | No | `16:9` (default), `9:16`, `auto` |
+| `resolution` | No | `360p`, `720p` (default), `1080p`, `4k` |
+| `duration` | No | Integer seconds from `3` to `15` (default `5`); maximum `10` when `last_frame_image` is set |
+
+Each request produces one video.
+
+```json
+{
+  "prompt": "Transition smoothly from misty dawn harbor to bright midday sunlight with gentle waves",
+  "first_frame_image": "https://example.com/harbor-dawn.jpg",
+  "last_frame_image": "https://example.com/harbor-noon.jpg",
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "duration": 6
+}
+```
+
+Submit to `POST /api/v1/task/submit/gemini-omni-1.2-flash`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "3e81c290-9a44-41d5-8c71-0b52e9a1f302",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/gemini-omni-1-2-flash.mp4"],
+    "error": "",
+    "credits_deducted": 462
+  },
+  "request_id": "a401e8b2-13f7-4c99-9d04-72b81f5c6e11"
+}
+```
+
+### Pricing
+
+Gemini Omni 1.2 Flash is billed per second by resolution. Input frames and reference images are not billed separately.
+
+| Resolution | Credits per second |
+| --- | --- |
+| 360p | 31 |
+| 720p | 70 |
+| 1080p | 77 |
+| 4k | 170 |
+
+<Note>
+  Example: the default 5-second 720p video costs 70 × 5 = 350 credits; a 6-second 1080p video costs 77 × 6 = 462 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Gemini Omni 1.2 Flash API reference](/api-reference/endpoint/submit-gemini-omni-1-2-flash) for the machine-readable Schema.

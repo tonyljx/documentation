@@ -1,0 +1,55 @@
+---
+title: "Vidu Q3 Pro"
+description: "使用 Vidu Q3 Pro 从文本或首尾帧生成 1–16 秒有声视频（540p/720p/1080p）"
+icon: "video"
+---
+
+## Vidu Q3 Pro
+
+Vidu Q3 Pro（`vidu-q3-pro`）是 Vidu 高细节文生视频与首尾帧图生视频模型，支持 540p、720p 与 1080p 下 1–16 秒灵活时长，默认生成原生音频且不额外收费。若需使用相同参数契约进行快速低成本出片，可参阅 [Vidu Q3 Turbo](/zh/models/vidu-q3-turbo)。
+
+- **文生视频**：省略 `image_urls`，通过 `aspect_ratio` 指定画幅比例。
+- **图生视频**：`image_urls` 传 1 张图作为首帧，或传 2 张图进行首尾帧过渡；传入 `image_urls` 时不可传 `aspect_ratio`。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，最多 5,000 个字符 |
+| `image_urls` | 否 | 1–2 个公网 HTTP(S) 图片 URL（`1` 张为首帧，`2` 张为首尾帧） |
+| `aspect_ratio` | 否 | `16:9`（默认）、`9:16`、`4:3`、`3:4`、`1:1`；仅适用于文生视频，传 `image_urls` 时须省略 |
+| `resolution` | 否 | `540p`、`720p`（默认）或 `1080p` |
+| `duration` | 否 | `1`–`16` 的整数秒，默认 `5` |
+| `generate_audio` | 否 | `true`（默认）或 `false`，不影响价格 |
+| `seed` | 否 | 大于等于 `0` 的整数 |
+
+每次请求生成一段视频。
+
+```json
+{
+  "prompt": "一盏孔明灯从山间村落升起，缓缓飞向满天繁星的夜空",
+  "image_urls": [
+    "https://example.com/lantern-ground.jpg",
+    "https://example.com/lantern-sky.jpg"
+  ],
+  "resolution": "1080p",
+  "duration": 6,
+  "generate_audio": true
+}
+```
+
+提交至 `POST /api/v1/task/submit/vidu-q3-pro`。保存返回的 `data.task_id`，并通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+### 计费
+
+| 分辨率 | 积分/秒 |
+| --- | --- |
+| 540p | 108 |
+| 720p | 231 |
+| 1080p | 247 |
+
+<Note>
+  示例：5 秒 1080p 视频消耗 247 × 5 = 1,235 积分，是否开启音频价格一致。实时费率以 `/pricing` 为准。
+</Note>
+
+机器可读 Schema 请查看 [Vidu Q3 Pro API 参考](/zh/api-reference/endpoint/submit-vidu-q3-pro)。

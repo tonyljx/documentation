@@ -1,0 +1,62 @@
+---
+title: "Muse Video"
+description: "Generate lightweight 2-10 second 720p Muse Video clips with audio from text or up to 9 images"
+icon: "video"
+---
+
+## Muse Video
+
+Muse Video is Muse's ultra-low-cost 720p video model with built-in audio. Use `muse-video` for rapid prototyping, storyboarding, and high-volume text-to-video or multi-image-conditioned clips from 2 to 10 seconds.
+
+- **Text-to-video**: omit `image_urls`.
+- **Image-guided video**: pass 1–9 public HTTP(S) image URLs in `image_urls`.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–5,000 characters |
+| `image_urls` | No | 0–9 public HTTP(S) image URLs |
+| `aspect_ratio` | No | `auto` (default), `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3` |
+| `duration` | No | Integer seconds from `2` to `10`, default `5` |
+
+Each request produces one 720p video with audio.
+
+```json
+{
+  "prompt": "Paper lanterns floating upward into a starry night sky over a quiet village",
+  "aspect_ratio": "16:9",
+  "duration": 5
+}
+```
+
+Submit to `POST /api/v1/task/submit/muse-video`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "6d82f0a4-1b37-49e2-8d19-2c40a7b5e207",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/muse-video.mp4"],
+    "error": "",
+    "credits_deducted": 25
+  },
+  "request_id": "9b14e3c7-50a2-4f88-a316-8d71c0e4f508"
+}
+```
+
+### Pricing
+
+Muse Video is billed at a flat per-second rate at 720p (audio included). Reference images do not change the price.
+
+| Resolution | Credits per second |
+| --- | --- |
+| 720p | 5 |
+
+<Note>
+  Example: the default 5-second 720p video costs 5 × 5 = 25 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Muse Video API reference](/api-reference/endpoint/submit-muse-video) for the machine-readable Schema.

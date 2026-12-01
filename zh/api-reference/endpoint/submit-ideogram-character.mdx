@@ -1,0 +1,27 @@
+---
+title: "提交 Ideogram Character 任务"
+description: "POST Ideogram Character 角色一致性生成、重混或编辑任务"
+openapi: "POST /api/v1/task/submit/ideogram-character"
+---
+
+## 提交任务
+
+`prompt` 与 `reference_image_urls`（恰好 1 个公网 HTTP(S) 人物肖像 URL）必填。可选传入 `image_url`（搭配 `strength` 或 `mask_url`）执行重混或蒙版编辑。每个被接受的请求生成一张图片。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/ideogram-character \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "角色身穿藏青色风衣在夜晚雨中的东京街头行走，电影感灯光",
+    "reference_image_urls": [
+      "https://example.com/character-portrait.jpg"
+    ],
+    "rendering_speed": "BALANCED",
+    "style": "REALISTIC",
+    "image_size": "landscape_16_9"
+  }'
+```
+
+网关按 `rendering_speed` 每张计费：TURBO = 93、BALANCED = 139、QUALITY = 185 积分。具体积分以 `/pricing` 为准。 完整参数说明请查看 [Ideogram Character 模型指南](/zh/models/ideogram-character)。

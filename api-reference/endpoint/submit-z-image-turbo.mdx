@@ -1,0 +1,22 @@
+---
+title: "Submit Z-Image Turbo task"
+description: "POST an Alibaba Z-Image Turbo fast text-to-image task"
+openapi: "POST /api/v1/task/submit/z-image-turbo"
+---
+
+## Submit task
+
+`prompt` (1–1,000 characters) is required, and `aspect_ratio` optionally selects `1:1` (default), `4:3`, `3:4`, `16:9`, or `9:16`. Each accepted request produces one image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/z-image-turbo \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Minimalist watercolor postcard of a coastal lighthouse at sunset",
+    "aspect_ratio": "16:9"
+  }'
+```
+
+The gateway charges a flat 6 credits per image. Read `/pricing` for the current amount. See the [Z-Image Turbo model guide](/models/z-image-turbo) for full parameter details.

@@ -1,0 +1,27 @@
+---
+title: "Submit Nano Banana 2.1 task"
+description: "POST a Nano Banana 2.1 text-to-image or multi-reference editing task"
+openapi: "POST /api/v1/task/submit/nano-banana-2.1"
+---
+
+## Submit task
+
+`prompt` is required. Omit `image_urls` for text-to-image, or provide up to 14 HTTP(S) URLs or base64 data URIs for multi-reference editing. `resolution` accepts `1K` (default), `2K`, or `4K`. Each accepted request produces one image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/nano-banana-2.1 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Combine the ceramic mug and wooden tray into a sunlit cafe tabletop photo",
+    "image_urls": [
+      "https://example.com/mug.jpg",
+      "https://example.com/tray.jpg"
+    ],
+    "aspect_ratio": "4:5",
+    "resolution": "2K"
+  }'
+```
+
+The gateway charges per image by `resolution`: 1K = 19, 2K = 22, 4K = 28 credits. `aspect_ratio` and reference images do not change the price. Read `/pricing` for the current amount. See the [Nano Banana 2.1 model guide](/models/nano-banana-2-1) for full parameter details.

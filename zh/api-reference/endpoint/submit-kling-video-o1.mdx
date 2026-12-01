@@ -1,0 +1,24 @@
+---
+title: "提交 Kling Video O1 任务"
+description: "POST Kling Video O1 文生、首尾帧或多参考图视频任务"
+openapi: "POST /api/v1/task/submit/kling-video-o1"
+---
+
+## 提交任务
+
+`prompt` 必填（1–2,500 个字符）。可选传 `first_frame_image`（搭配 `last_frame_image`）或 1–7 个 `reference_image_urls`。`resolution` 支持 `720p`（默认）或 `1080p`，`duration` 支持 `5`（默认）或 `10` 秒。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/kling-video-o1 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "柔和影棚光下陶艺师在转盘上塑形湿陶土",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "duration": 5
+  }'
+```
+
+网关按秒计费：720p = 130、1080p = 173 积分/秒。具体积分以 `/pricing` 为准。

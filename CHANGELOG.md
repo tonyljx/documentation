@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-02 (v1.4.0)
+
+### Added
+
+- Published bilingual documentation (`models/`, `zh/models/`, `api-reference/endpoint/submit-*`, `zh/api-reference/endpoint/submit-*`), navigation entries in `docs.json`, home catalog cards (`index.mdx`, `zh/index.mdx`), pricing tables (`pricing.mdx`, `zh/pricing.mdx`), agent-guide coverage, and generated OpenAPI 3.0.3 submit paths and request schemas (`v1.4.0`) for **50 new public models**:
+  - **24 Image models**: `nano-banana-2.1`, `imagen-4`, `gpt-image-2.6`, `grok-imagine-image-2`, `midjourney`, `muse-image`, `hunyuan-image-3.5`, `flux-2-max`, `flux-3-image`, `flux-3-klein`, `ideogram-v3`, `ideogram-character`, `recraft-remove-background`, `recraft-crisp-upscale`, `kling-v4-image`, `minimax-h3-image`, `seedream-5.5`, `seedream-5-lite`, `seedream-5-flash`, `qwen-image-3.0`, `qwen-image-3.0-pro`, `wan-2.7-image`, `wan-2.7-image-pro`, `z-image-turbo`.
+  - **26 Video models**: `pixverse-v6-max`, `gemini-omni-1.2-flash`, `gemini-omni-video`, `minimax-h3`, `hailuo-2.3`, `muse-video`, `flux-3-video`, `magi-2`, `skyreels-v4`, `seedance-2.0`, `seedance-2.0-fast`, `seedance-2.5`, `seedance-2.5-flash`, `kling-v4`, `kling-v4-flash`, `kling-video-o1`, `ltx-2.5-pro`, `ltx-2.5-fast`, `wan-3.0`, `wan-3.0-prime`, `wan-2.7`, `wan-2.2-speech-to-video`, `happyhorse-1.1`, `vidu-q4`, `vidu-q3-pro`, `vidu-q3-turbo`.
+- Extended `scripts/check-openapi-contract.mjs` to assert OpenAPI schemas, navigation bindings, and envelope/JSON cleanliness across all 72 public models.
+
+### Changed
+
+- Upgraded **GPT Image 2** (`gpt-image-2`) documentation, agent request schema snippet, and OpenAPI schema with `resolution` (`1K` = 9, `2K` = 24, `4K` = 34 credits) and `aspect_ratio` options alongside legacy 1K `size` presets.
+- Upgraded **Grok Imagine Video 1.5** (`grok-imagine-video-1.5`) documentation and OpenAPI schema with `1080p` (`68` credits/s) and `first_frame_image` / `last_frame_image` controls.
+- Synced documented credit tiers for **GPT Image 2.5** (`14 / 47 / 62`), **Seedream 5.0 Pro** (`54 / 54 / 108`), **Seedance 2.0 Mini** (`30 / 64` cr/s), and **Gemini Omni Flash** (`485 / 647 / 808 / 970` and `1,131 / 1,293 / 1,454 / 1,616`).
+
 ## 2026-12-01
 
 ### Removed

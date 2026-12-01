@@ -1,0 +1,62 @@
+---
+title: "Qwen Image 3.0"
+description: "Generate or edit bilingual text-rich images at 1K or 2K with Alibaba Qwen Image 3.0"
+icon: "image"
+---
+
+## Qwen Image 3.0
+
+Qwen Image 3.0 (`qwen-image-3.0`) is Alibaba Qwen's third-generation multimodal image model, delivering sharp Chinese and English text rendering, poster layout fidelity, and multi-reference editing up to 5 images.
+
+`1K` and `2K` cost the same flat **30 credits** per image. Use [Qwen Image 3.0 Pro](/models/qwen-image-3-0-pro) when you need denser typography or finer photorealistic textures.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–4,000 characters |
+| `image_urls` | No | Up to 5 HTTP(S) URLs or base64 `data:image/...` URIs |
+| `aspect_ratio` | No | `1:1` (default), `4:3`, `3:4`, `16:9`, `9:16`, `3:2`, `2:3` |
+| `resolution` | No | `1K` (default) or `2K` (case-insensitive) |
+| `negative_prompt` | No | At most 1,000 characters |
+| `prompt_extend` | No | `true` or `false` |
+
+```json
+{
+  "prompt": "Modern exhibition poster with bold title \"FUTURE CRAFT 2026\" on textured off-white paper",
+  "aspect_ratio": "3:4",
+  "resolution": "2K",
+  "prompt_extend": true
+}
+```
+
+Submit to `POST /api/v1/task/submit/qwen-image-3.0`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 30
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Resolution | Credits per image |
+| --- | --- |
+| 1K / 2K | 30 |
+
+<Note>
+  Each request produces one image. `1K` and `2K` share the same 30-credit price, and reference images add no surcharge. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Qwen Image 3.0 API reference](/api-reference/endpoint/submit-qwen-image-3-0) for the machine-readable Schema.

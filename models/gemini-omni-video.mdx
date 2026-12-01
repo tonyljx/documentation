@@ -1,0 +1,71 @@
+---
+title: "Gemini Omni Video"
+description: "Generate 4-10 second Gemini Omni Video clips from text or up to 7 reference images at 720p, 1080p, or 4K"
+icon: "video"
+---
+
+## Gemini Omni Video
+
+Gemini Omni Video is Google's multimodal video generation model. Use `gemini-omni-video` for text-to-video or multi-reference video generation with up to 7 reference images at 720p, 1080p, or 4K for 4, 6, 8, or 10 seconds, billed at a fixed price per video.
+
+- **Text-to-video**: omit `image_urls`.
+- **Reference-to-video**: pass 1–7 public HTTP(S) image URLs in `image_urls`.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–20,000 characters |
+| `image_urls` | No | 0–7 public HTTP(S) reference image URLs |
+| `aspect_ratio` | No | `16:9` (default) or `9:16` |
+| `resolution` | No | `720p` (default), `1080p`, `4k` |
+| `duration` | No | `4`, `6` (default), `8`, or `10` seconds |
+| `seed` | No | Integer `0` or greater |
+
+Each request produces one video.
+
+```json
+{
+  "prompt": "A ceramic coffee cup steaming on a sunlit wooden counter while morning shadows shift across the table",
+  "image_urls": [
+    "https://example.com/cup-reference.jpg",
+    "https://example.com/counter-scene.jpg"
+  ],
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "duration": 6
+}
+```
+
+Submit to `POST /api/v1/task/submit/gemini-omni-video`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "5b94a1c8-2f10-49e3-8a72-19d04c8f2b11",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/gemini-omni-video.mp4"],
+    "error": "",
+    "credits_deducted": 647
+  },
+  "request_id": "c72e14a9-60b3-48f1-9c25-4e8a3b910d02"
+}
+```
+
+### Pricing
+
+Gemini Omni Video charges a fixed price per video selected by resolution and duration. Reference images are not billed separately.
+
+| Resolution | 4 s | 6 s | 8 s | 10 s |
+| --- | --- | --- | --- | --- |
+| 720p | 485 | 647 | 808 | 970 |
+| 1080p | 485 | 647 | 808 | 970 |
+| 4k | 1,131 | 1,293 | 1,454 | 1,616 |
+
+<Note>
+  Values are credits per video. The default 6-second 720p or 1080p video costs 647 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Gemini Omni Video API reference](/api-reference/endpoint/submit-gemini-omni-video) for the machine-readable Schema.

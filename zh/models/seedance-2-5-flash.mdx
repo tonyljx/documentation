@@ -1,0 +1,73 @@
+---
+title: "Seedance 2.5 Flash"
+description: "使用 Seedance 2.5 Flash 从文本、首尾帧或多参考素材快速生成 4–30 秒、480p 或 720p 的 MP4 或 MOV 视频"
+icon: "video"
+---
+
+## Seedance 2.5 Flash
+
+Seedance 2.5 Flash 是字节跳动 Seedance 2.5 的高速 480p/720p 版本。`seedance-2.5-flash` 支持 4–30 秒同步有声视频、`mp4` 或 `mov` 输出格式、首尾帧控制，以及最多 10 张参考图与 5 段参考音频。
+
+- **文生视频**：省略 `first_frame_image`、`last_frame_image` 与 `reference_image_urls`。
+- **首尾帧控制**：传 `first_frame_image`（可选 `last_frame_image`）。设置 `first_frame_image` 时，请省略 `aspect_ratio` 或保持 `"adaptive"`——显式传非 `adaptive` 比例会返回 HTTP 422。
+- **多参考生成**：在 `reference_image_urls` 中传入 1–10 个公网 HTTP(S) 图片 URL（与 `first_frame_image` 互斥），并可搭配最多 5 个 `reference_audio_urls`。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，3–20,000 个字符 |
+| `first_frame_image` | 否 | 首帧公网 HTTP(S) URL；与 `reference_image_urls` 互斥 |
+| `last_frame_image` | 否 | 尾帧公网 HTTP(S) URL；依赖 `first_frame_image` |
+| `reference_image_urls` | 否 | 0–10 个公网 HTTP(S) 参考图 URL；与 `first_frame_image` 互斥 |
+| `reference_audio_urls` | 否 | 0–5 个公网 HTTP(S) 参考音频 URL |
+| `aspect_ratio` | 否 | `adaptive`（默认）、`16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`；传 `first_frame_image` 时不可传非 `adaptive` 值 |
+| `resolution` | 否 | `480p` 或 `720p`（默认） |
+| `duration` | 否 | `4`–`30` 的整数秒，默认 `5` |
+| `generate_audio` | 否 | `true`（默认）或 `false`，不影响每秒积分 |
+| `output_format` | 否 | `mp4`（默认）或 `mov` |
+
+每个请求生成一个视频。如需 1080p 或 4K 输出，请使用 [Seedance 2.5](/zh/models/seedance-2-5)。
+
+```json
+{
+  "prompt": "滑板手沿着阳光明媚的棕榈大道滑行，低机位跟拍镜头",
+  "first_frame_image": "https://example.com/skater-start.jpg",
+  "resolution": "720p",
+  "duration": 5,
+  "generate_audio": true,
+  "output_format": "mp4"
+}
+```
+
+提交到 `POST /api/v1/task/submit/seedance-2.5-flash`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "9a40c2f8-1b73-4d26-8e19-3f51a8d4c721",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/seedance-2-5-flash.mp4"],
+    "error": "",
+    "credits_deducted": 1580
+  },
+  "request_id": "5d17e9b3-40c8-4a61-9b22-6e83f0a1c822"
+}
+```
+
+### 计费
+
+Seedance 2.5 Flash 按秒计费，单价由 `resolution` 决定；参考素材、`generate_audio` 与 `output_format` 不影响价格。
+
+| 分辨率 | 积分/秒 |
+| --- | --- |
+| 480p | 143 |
+| 720p | 316 |
+
+<Note>
+  示例：默认 5 秒 720p 视频消耗 316 × 5 = 1,580 积分；5 秒 480p 视频消耗 143 × 5 = 715 积分。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Seedance 2.5 Flash API 参考](/zh/api-reference/endpoint/submit-seedance-2-5-flash)。

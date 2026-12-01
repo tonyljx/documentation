@@ -1,0 +1,25 @@
+---
+title: "Submit Imagen 4 task"
+description: "POST a Google Imagen 4 text-to-image generation task"
+openapi: "POST /api/v1/task/submit/imagen-4"
+---
+
+## Submit task
+
+`prompt` is required. Select `variant` (`fast`, `standard` default, or `ultra`) to trade speed against detail. Each accepted request produces one image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/imagen-4 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Editorial macro photograph of an artisanal espresso machine with clean brushed steel lettering",
+    "variant": "standard",
+    "aspect_ratio": "16:9",
+    "negative_prompt": "blurry text, low contrast",
+    "seed": 42
+  }'
+```
+
+The gateway charges per image by `variant`: Fast = 31, Standard = 62, Ultra = 93 credits. Read `/pricing` for the current amount. See the [Imagen 4 model guide](/models/imagen-4) for full parameter details.

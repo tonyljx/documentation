@@ -1,0 +1,66 @@
+---
+title: "Hailuo 2.3"
+description: "Animate one image into a 6 or 10 second Hailuo 2.3 video in Standard or Pro mode at 768p or 1080p"
+icon: "video"
+---
+
+## Hailuo 2.3
+
+Hailuo 2.3 is MiniMax's dedicated image-to-video model. `hailuo-2.3` requires a starting `image_url` and animates it into a 6- or 10-second video in `standard` or `pro` mode at 768p or 1080p, billed per video.
+
+- **Image-to-video only**: both `prompt` and `image_url` are required.
+- **1080p duration rule**: `1080p` supports `6`-second clips only — combining `resolution: "1080p"` with `duration: 10` returns HTTP 422.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–3,000 characters |
+| `image_url` | Yes | Public HTTP(S) URL for the input image |
+| `mode` | No | `standard` (default) or `pro` |
+| `resolution` | No | `768p` (default) or `1080p` (case-insensitive) |
+| `duration` | No | `6` (default) or `10` seconds. `10` is accepted at `768p` only |
+
+Each request produces one video.
+
+```json
+{
+  "prompt": "The character turns toward the camera as wind lifts their coat, dramatic rim light",
+  "image_url": "https://example.com/character-frame.jpg",
+  "mode": "pro",
+  "resolution": "1080p",
+  "duration": 6
+}
+```
+
+Submit to `POST /api/v1/task/submit/hailuo-2.3`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4c71d8e2-0a59-4f24-9c13-8e62b4a0f105",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/hailuo-2-3.mp4"],
+    "error": "",
+    "credits_deducted": 616
+  },
+  "request_id": "7a30f2b8-91c4-4d15-8b42-2f09c6e5a306"
+}
+```
+
+### Pricing
+
+Hailuo 2.3 charges a fixed price per video based on `mode`, `resolution`, and `duration`.
+
+| Mode | 768p · 6 s | 768p · 10 s | 1080p · 6 s |
+| --- | --- | --- | --- |
+| `standard` | 231 | 385 | 385 |
+| `pro` | 347 | 693 | 616 |
+
+<Note>
+  Values are credits per video. The default 6-second 768p `standard` video costs 231 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Hailuo 2.3 API reference](/api-reference/endpoint/submit-hailuo-2-3) for the machine-readable Schema.

@@ -100,7 +100,7 @@ export WIZZX_API_KEY
 
 <AgentMediaRequestSchemas />
 
-上面两份 Schema 是推荐的通用预设。API 参考已经为全部公开文档模型提供机器可读请求 Schema，包括两款 Seedance、Seedance 2.0 Mini、Kling AI、Kling v3、Kling v3 Omni、PixVerse V6、Grok Imagine Video 1.5、Gemini Omni Flash、Wan 2.6 Flash、Seedream 4/4.5、Seedream 5.0 Pro、全部公开 Nano Banana 版本、GPT Image 2、GPT Image 2.5、Qwen Image 2.0 / 2.0 Pro 和 Suno（含全部音乐动作）。
+上面两份 Schema 是推荐的通用预设。[OpenAPI JSON](https://docs.wizzx.ai/api-reference/openapi.json) 与 API 参考已经为全部 72 款公开文档模型提供机器可读请求 Schema，涵盖 Google（Veo 3.1、Gemini Omni 1.2 Flash / Video / Flash、Nano Banana 2.1 / 2 / 2 Lite / Pro、Imagen 4）、OpenAI（GPT Image 2 / 2.5 / 2.6）、字节跳动（Seedance 2.5 / 2.0 / Pro Fast、Seedream 5.5 / 5.0 Pro / Lite / Flash / 4.x）、快手可灵（Kling v4 / Video O1 / v3 / v3 Omni / Kling AI、Kling v4 Image）、Black Forest Labs（FLUX.3、FLUX.3 Klein、FLUX.2 Max、FLUX.3 Video）、阿里巴巴（Qwen Image 3.0 / 2.0、Wan 3.0 / 2.7 / 2.6 Flash / 2.2 Speech-to-Video、HappyHorse 1.1、Z-Image Turbo）、Midjourney、Ideogram（V3、Character）、Recraft（Remove Background、Crisp Upscale）、PixVerse（V6 Max、V6）、MiniMax（H3、H3 Image、Hailuo 2.3）、xAI（Grok Imagine Image 2.0、Grok Imagine Video 1.5）、Vidu（Q4、Q3 Pro、Q3 Turbo）、Lightricks（LTX 2.5 Pro / Fast）、腾讯混元（Hunyuan Image 3.5）、Skywork（SkyReels V4）、Sand.ai（Magi-2）、Muse（Muse Image、Muse Video）和 Suno（含全部 33 个音乐动作）。
 
 ### 参数构造规则
 
@@ -111,7 +111,8 @@ export WIZZX_API_KEY
 | 文生图 | 使用 `gpt-image-2`，不传 `image_urls`。 |
 | 图片编辑 | 使用 `gpt-image-2`，在 `image_urls` 中传入 1–10 个公网 URL。 |
 | 文生视频 | `type` 设为 `text-to-video`，省略 `image_urls`。 |
-| 首尾帧视频 | 只有模型 Schema 明确允许时才传两张图；当前为 Veo、Seedance 2.0 Mini、Kling v3、Kling v3 Omni 和 PixVerse V6（5 或 8 秒）的图生视频。Kling AI、Seedance Pro Fast 只能传一张。 |
+| 首尾帧视频 | 仅在目标模型的 OpenAPI Schema 明确支持时才传入 `first_frame_image` / `last_frame_image` 或两张 `image_urls`（如 Seedance 2.5 / 2.0、Kling v4 / Video O1、Wan 3.0 / 2.7、Gemini Omni 1.2 Flash、SkyReels V4、Magi-2、480p/720p 下的 Grok Imagine Video 1.5，以及通过 `image_urls` 传帧的 Veo / Seedance 2.0 Mini / Kling v3 / PixVerse V6），禁止跨模型混用字段名。 |
+| 免提示词工具 | `recraft-remove-background` 与 `recraft-crisp-upscale` 仅接受 `image_url`，传入 `prompt` 会被拒绝。 |
 | Veo 参考图视频 | `type` 设为 `reference-to-video`，传 1–3 张图并使用 8 秒，模型为 `veo3_fast` 或 `veo3_lite`（16:9 或 9:16）。`veo3_quality` 不支持参考图模式，且仅支持 6 或 8 秒。 |
 | 音乐 | 使用 `POST /api/v1/music/{action}`，`generate` 用于生成歌曲。generate 任务通常返回两首，请返回全部曲目，而不只是第一首。基于已有曲目操作（续写、翻唱、分轨、下载等）时，传入已完成任务的 Wizzx `task_id`，并把曲目的 `result.tracks[].index` 作为 `audio_index`。只发送该动作接受的字段，其他字段会返回 422。 |
 | 未知模型 | 打开对应 API 参考并重新构造 Payload；禁止混用其他模型字段。 |

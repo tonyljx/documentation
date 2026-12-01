@@ -1,0 +1,74 @@
+---
+title: "Midjourney"
+description: "Generate aesthetic and anime-styled image grids with Midjourney V8.2 through V5.1 and Niji 8/7/6"
+icon: "image"
+---
+
+## Midjourney
+
+Midjourney delivers painterly composition, editorial photography, and dedicated anime aesthetics (`niji-8`, `niji-7`, `niji-6`) through a structured JSON request rather than slash-command flags.
+
+Each accepted request returns up to 4 grid images in `result_urls`. Note that `speed: "turbo"` is rejected when `version` is `8.2`, `8.1`, or `niji-8` — use `fast` or `relax` for V8-series models.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–4,000 characters |
+| `speed` | No | `relax`, `fast` (default), `turbo` (`turbo` is rejected on `8.2`, `8.1`, and `niji-8`) |
+| `version` | No | `8.2` (default), `8.1`, `7`, `6.1`, `5.2`, `5.1`, `niji-8`, `niji-7`, `niji-6` |
+| `aspect_ratio` | No | `1:1` (default), `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `4:5`, `5:4`, `21:9` |
+| `image_urls` | No | Up to 5 public HTTP(S) reference image URLs |
+| `negative_prompt` | No | At most 1,000 characters |
+| `stylize` | No | Integer `0`–`1000` |
+| `chaos` | No | Integer `0`–`100` |
+| `weird` | No | Integer `0`–`3000` |
+| `raw` | No | `true` or `false` |
+| `seed` | No | Integer `0`–`4294967295` |
+
+```json
+{
+  "prompt": "Architectural courtyard pavilion surrounded by autumn maples and mist, morning light",
+  "speed": "fast",
+  "version": "8.2",
+  "aspect_ratio": "16:9",
+  "stylize": 250,
+  "raw": true
+}
+```
+
+Submit to `POST /api/v1/task/submit/midjourney`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/mj-1.png",
+      "https://cdn.wizzx.ai/images/2026/12/01/mj-2.png",
+      "https://cdn.wizzx.ai/images/2026/12/01/mj-3.png",
+      "https://cdn.wizzx.ai/images/2026/12/01/mj-4.png"
+    ],
+    "error": "",
+    "credits_deducted": 85
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Speed | Credits per request |
+| --- | --- |
+| Relax (`relax`) | 70 |
+| Fast (`fast`) | 85 |
+| Turbo (`turbo`) | 154 |
+
+<Note>
+  Billed per request (returns up to 4 grid images). `version`, `aspect_ratio`, creative tuning parameters, and reference images do not change the price. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Midjourney API reference](/api-reference/endpoint/submit-midjourney) for the machine-readable Schema.

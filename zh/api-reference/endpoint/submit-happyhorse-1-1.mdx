@@ -1,0 +1,24 @@
+---
+title: "提交 HappyHorse 1.1 任务"
+description: "POST HappyHorse 1.1 文生视频、图生视频或参考生视频任务"
+openapi: "POST /api/v1/task/submit/happyhorse-1.1"
+---
+
+## 提交任务
+
+`prompt` 必填。可按需传 `image_url` 走单图动态化，或传 `reference_image_urls`（1–9 张）走多参考生视频。`resolution` 为 `720p`（默认）或 `1080p`；`duration` 为 `3`–`15` 秒（默认 `5`）。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/happyhorse-1.1 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "暮色中挂满灯笼的木船沿静谧水巷缓缓滑行，电影感横移镜头",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "duration": 5
+  }'
+```
+
+网关按秒计费：720p = 174、1080p = 224 积分/秒。实时费率以 `/pricing` 为准。

@@ -1,0 +1,56 @@
+---
+title: "Z-Image Turbo"
+description: "使用阿里巴巴 Z-Image Turbo 超高速、极低成本生成文生图画面"
+icon: "image"
+---
+
+## Z-Image Turbo
+
+Z-Image Turbo（`z-image-turbo`）是阿里巴巴通义推出的蒸馏极速文生图模型，专为即时缩略图、分镜草稿与大批量生成设计，单张仅需 **6 积分**。
+
+每个被接受的请求根据文本生成一张图片。Z-Image Turbo 仅支持文生图，不接受参考图输入。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–1,000 个字符 |
+| `aspect_ratio` | 否 | `1:1`（默认）、`4:3`、`3:4`、`16:9`、`9:16` |
+
+```json
+{
+  "prompt": "日落时分海边灯塔的极简水彩明信片插画",
+  "aspect_ratio": "16:9"
+}
+```
+
+提交到 `POST /api/v1/task/submit/z-image-turbo`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 6
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 档位 | 每张积分 |
+| --- | --- |
+| Standard | 6 |
+
+<Note>
+  每个请求生成一张图片，固定消耗 6 积分，`aspect_ratio` 不影响价格。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Z-Image Turbo API 参考](/zh/api-reference/endpoint/submit-z-image-turbo)。

@@ -1,0 +1,24 @@
+---
+title: "Submit Seedance 2.0 Fast task"
+description: "POST a Seedance 2.0 Fast 480p or 720p text, frame, or multi-reference video task"
+openapi: "POST /api/v1/task/submit/seedance-2.0-fast"
+---
+
+## Submit task
+
+`prompt` is required (3–20,000 characters). Optionally pass `first_frame_image` (and `last_frame_image`) or 1–9 `reference_image_urls`, plus up to 3 `reference_audio_urls`. `resolution` supports `480p` or `720p` (default), and `duration` is 4–15 seconds (default 5).
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/seedance-2.0-fast \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "A barista pouring latte art in close-up slow motion",
+    "aspect_ratio": "9:16",
+    "resolution": "720p",
+    "duration": 5
+  }'
+```
+
+The gateway charges per second: 480p = 91, 720p = 191 credits. Read `/pricing` for the current amount.

@@ -1,0 +1,71 @@
+---
+title: "SkyReels V4"
+description: "使用 SkyReels V4 在 Fast 或 Standard 模式下从文本或首尾帧生成 3–15 秒、480p–1080p 视频"
+icon: "video"
+---
+
+## SkyReels V4
+
+SkyReels V4 是 Skywork 的叙事型视频生成模型。`skyreels-v4` 支持 `fast` 与 `std`（标准）两种模式下的文生视频和首尾帧过渡，输出 480p、720p 或 1080p，时长 3–15 秒。
+
+- **文生视频**：省略 `first_frame_image` 与 `last_frame_image`。
+- **首尾帧控制**：传 `first_frame_image`，可搭配 `last_frame_image` 控制镜头收尾。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–5,000 个字符 |
+| `mode` | 否 | `fast`（默认）或 `std`（标准画质） |
+| `first_frame_image` | 否 | 首帧公网 HTTP(S) URL |
+| `last_frame_image` | 否 | 尾帧公网 HTTP(S) URL；依赖 `first_frame_image` |
+| `aspect_ratio` | 否 | `16:9`（默认）、`9:16`、`1:1`、`4:3`、`3:4` |
+| `resolution` | 否 | `480p`、`720p`（默认）、`1080p` |
+| `duration` | 否 | `3`–`15` 的整数秒，默认 `5` |
+| `prompt_optimizer` | 否 | `true` 或 `false`，是否开启提示词优化 |
+
+每个请求生成一个视频。
+
+```json
+{
+  "prompt": "两名宇航员在尘雾渲染的天空下走过红色峡谷沙丘，戏剧感广角镜头",
+  "mode": "fast",
+  "aspect_ratio": "16:9",
+  "resolution": "720p",
+  "duration": 5,
+  "prompt_optimizer": true
+}
+```
+
+提交到 `POST /api/v1/task/submit/skyreels-v4`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "1c83f4a9-6b20-4e51-8a39-4d71e0b2c513",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/skyreels-v4.mp4"],
+    "error": "",
+    "credits_deducted": 850
+  },
+  "request_id": "a915d2c4-80e3-4f19-9c07-5b38a1e6d714"
+}
+```
+
+### 计费
+
+SkyReels V4 按秒计费，单价由 `mode` 和 `resolution` 决定；首尾帧图片不另收费。
+
+| 分辨率 | `fast`（积分/秒） | `std`（积分/秒） |
+| --- | --- | --- |
+| 480p | 124 | 170 |
+| 720p | 170 | 216 |
+| 1080p | 424 | 539 |
+
+<Note>
+  示例：默认 5 秒 `fast` 720p 视频消耗 170 × 5 = 850 积分；5 秒 `std` 720p 视频消耗 216 × 5 = 1,080 积分。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [SkyReels V4 API 参考](/zh/api-reference/endpoint/submit-skyreels-v4)。

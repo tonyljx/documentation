@@ -1,0 +1,27 @@
+---
+title: "Submit MiniMax H3 Image task"
+description: "POST a MiniMax H3 Image generation or multi-reference editing task"
+openapi: "POST /api/v1/task/submit/minimax-h3-image"
+---
+
+## Submit task
+
+`prompt` is required. Omit `image_urls` for text-to-image, or provide up to 16 public HTTP(S) image URLs for editing. `resolution` accepts `1K`, `2K` (default), or `4K`. Each accepted request produces one image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/minimax-h3-image \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Fashion lookbook portrait in a sunlit concrete gallery, natural skin texture",
+    "image_urls": [
+      "https://example.com/jacket-ref.jpg"
+    ],
+    "aspect_ratio": "3:4",
+    "resolution": "2K",
+    "output_format": "png"
+  }'
+```
+
+The gateway charges per image by `resolution` (1K/2K = 14, 4K = 43 credits) plus 4 credits per reference image in `image_urls`. Read `/pricing` for the current amount. See the [MiniMax H3 Image model guide](/models/minimax-h3-image) for full parameter details.

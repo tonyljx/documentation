@@ -1,0 +1,21 @@
+---
+title: "Submit Recraft Remove Background task"
+description: "POST a Recraft Remove Background utility task"
+openapi: "POST /api/v1/task/submit/recraft-remove-background"
+---
+
+## Submit task
+
+`image_url` (public HTTP(S) URL) is required. This endpoint is promptless and does not accept `prompt`. Each accepted request produces one background-removed image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/recraft-remove-background \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "image_url": "https://example.com/sneaker-photo.jpg"
+  }'
+```
+
+The gateway charges a flat 8 credits per request. Read `/pricing` for the current amount. See the [Recraft Remove Background model guide](/models/recraft-remove-background) for full parameter details.

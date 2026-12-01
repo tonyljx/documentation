@@ -1,0 +1,63 @@
+---
+title: "Qwen Image 3.0 Pro"
+description: "使用阿里巴巴千问 Qwen Image 3.0 Pro 生成或编辑旗舰级双语排版与写实图像"
+icon: "image"
+---
+
+## Qwen Image 3.0 Pro
+
+Qwen Image 3.0 Pro（`qwen-image-3.0-pro`）是 [Qwen Image 3.0](/zh/models/qwen-image-3-0) 的旗舰精修版本，专为高密度中英排版、包装样机、信息图以及精细商业修图打造。
+
+请求参数结构与 `qwen-image-3.0` 完全一致（支持最多 5 张 HTTP(S) 或 data URI 参考图），按输出 `resolution`（`1K` 或 `2K`）分档计费。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–4,000 个字符 |
+| `image_urls` | 否 | 最多 5 个 HTTP(S) URL 或 base64 `data:image/...` URI |
+| `aspect_ratio` | 否 | `1:1`（默认）、`4:3`、`3:4`、`16:9`、`9:16`、`3:2`、`2:3` |
+| `resolution` | 否 | `1K`（默认）或 `2K`（不区分大小写） |
+| `negative_prompt` | 否 | 最多 1,000 个字符 |
+| `prompt_extend` | 否 | `true` 或 `false` |
+
+```json
+{
+  "prompt": "竹席上的手工抹茶铁盒包装样机，带有清晰中英双语配料标签",
+  "aspect_ratio": "4:3",
+  "resolution": "2K",
+  "negative_prompt": "错别字，标签扭曲"
+}
+```
+
+提交到 `POST /api/v1/task/submit/qwen-image-3.0-pro`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 88
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 分辨率 | 每张积分 |
+| --- | --- |
+| 1K | 44 |
+| 2K | 88 |
+
+<Note>
+  每个请求生成一张图片。`aspect_ratio`、`prompt_extend` 与参考图不影响价格。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Qwen Image 3.0 Pro API 参考](/zh/api-reference/endpoint/submit-qwen-image-3-0-pro)。

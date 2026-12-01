@@ -1,0 +1,67 @@
+---
+title: "GPT Image 2.6"
+description: "Generate or edit one image with OpenAI GPT Image 2.6 at 1K, 2K, or 4K with quality and format controls"
+icon: "image"
+---
+
+## GPT Image 2.6
+
+GPT Image 2.6 is OpenAI's flagship image generation and editing model. Omit `image_urls` for text-to-image, or provide up to 16 reference images for multi-reference composition and precise editing.
+
+Choose `version` (`flare` default for faster everyday generation, or `sunburst` for finer multi-constraint edits) alongside optional `quality` and `output_format` controls. Both versions share the same resolution-based pricing.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–20,000 characters |
+| `version` | No | `flare` (default) or `sunburst` |
+| `image_urls` | No | Up to 16 HTTP(S) URLs or base64 `data:image/...` URIs |
+| `aspect_ratio` | No | `auto` (default), `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `5:4`, `4:5`, `21:9` |
+| `resolution` | No | `1K` (default), `2K`, `4K` (case-insensitive) |
+| `quality` | No | `auto`, `low`, `medium`, `high`, `xhigh`, `max` |
+| `output_format` | No | `png`, `jpeg`, `webp` |
+
+```json
+{
+  "prompt": "Studio hero poster of matte titanium headphones with crisp geometric typography",
+  "version": "sunburst",
+  "aspect_ratio": "4:5",
+  "resolution": "2K",
+  "quality": "high",
+  "output_format": "png"
+}
+```
+
+Submit to `POST /api/v1/task/submit/gpt-image-2.6`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 47
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Resolution | Credits per image |
+| --- | --- |
+| 1K | 14 |
+| 2K | 47 |
+| 4K | 62 |
+
+<Note>
+  Each request produces one image. `version`, `quality`, `aspect_ratio`, `output_format`, and reference images do not change the price. `/pricing` remains the current source of truth.
+</Note>
+
+See the [GPT Image 2.6 API reference](/api-reference/endpoint/submit-gpt-image-2-6) for the machine-readable Schema.

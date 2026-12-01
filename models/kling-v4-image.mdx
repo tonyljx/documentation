@@ -1,0 +1,64 @@
+---
+title: "Kling v4 Image"
+description: "Generate or edit ultra-high-resolution 2K, 4K, and 8K images with Kuaishou Kling v4 Image"
+icon: "image"
+---
+
+## Kling v4 Image
+
+Kling v4 Image (`kling-v4-image`) is Kuaishou's ultra-high-resolution image generation and multi-reference editing model supporting `2k` (default), `4k`, and `8k` output with up to 10 reference images.
+
+Omit `image_urls` for pure text-to-image, or pass 1–10 public HTTP(S) reference images. Each reference image adds a **+4 credits** surcharge on top of the base resolution tier.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–20,000 characters |
+| `image_urls` | No | Up to 10 public HTTP(S) image URLs (+4 credits per reference image) |
+| `aspect_ratio` | No | `auto` (default), `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `21:9` |
+| `resolution` | No | `2k` (default), `4k`, `8k` (case-insensitive) |
+
+```json
+{
+  "prompt": "Cinematic wide shot of a futuristic alpine research station at sunrise, crisp snow detail",
+  "image_urls": [
+    "https://example.com/station-sketch.jpg"
+  ],
+  "aspect_ratio": "21:9",
+  "resolution": "4k"
+}
+```
+
+Submit to `POST /api/v1/task/submit/kling-v4-image`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 135
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Resolution | Base credits per image | Reference image surcharge |
+| --- | --- | --- |
+| 2K (`2k`) | 87 | +4 credits per `image_urls` item |
+| 4K (`4k`) | 131 | +4 credits per `image_urls` item |
+| 8K (`8k`) | 218 | +4 credits per `image_urls` item |
+
+<Note>
+  Total credits = base resolution tier + `4 × image_urls.length` (for example, `4k` with 1 reference image costs 131 + 4 = 135 credits). `/pricing` remains the current source of truth.
+</Note>
+
+See the [Kling v4 Image API reference](/api-reference/endpoint/submit-kling-v4-image) for the machine-readable Schema.

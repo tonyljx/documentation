@@ -1,0 +1,71 @@
+---
+title: "Gemini Omni Video"
+description: "使用 Gemini Omni Video 从文本或最多 7 张参考图生成 4–10 秒、720p / 1080p / 4K 视频"
+icon: "video"
+---
+
+## Gemini Omni Video
+
+Gemini Omni Video 是 Google 的多模态视频生成模型。`gemini-omni-video` 支持文生视频及最多 7 张参考图的多图参考视频生成，输出 720p、1080p 或 4K，时长为 4、6、8 或 10 秒，按每个视频固定计费。
+
+- **文生视频**：省略 `image_urls`。
+- **参考图生视频**：在 `image_urls` 中传入 1–7 个公网 HTTP(S) 图片 URL。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–20,000 个字符 |
+| `image_urls` | 否 | 0–7 个公网 HTTP(S) 参考图 URL |
+| `aspect_ratio` | 否 | `16:9`（默认）或 `9:16` |
+| `resolution` | 否 | `720p`（默认）、`1080p`、`4k` |
+| `duration` | 否 | `4`、`6`（默认）、`8` 或 `10` 秒 |
+| `seed` | 否 | 大于等于 `0` 的整数 |
+
+每个请求生成一个视频。
+
+```json
+{
+  "prompt": "阳光洒在木质吧台上，陶瓷咖啡杯冒着热气，晨间光影缓缓移动",
+  "image_urls": [
+    "https://example.com/cup-reference.jpg",
+    "https://example.com/counter-scene.jpg"
+  ],
+  "aspect_ratio": "16:9",
+  "resolution": "1080p",
+  "duration": 6
+}
+```
+
+提交到 `POST /api/v1/task/submit/gemini-omni-video`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "5b94a1c8-2f10-49e3-8a72-19d04c8f2b11",
+    "status": "SUCCEEDED",
+    "result_urls": ["https://cdn.wizzx.ai/videos/2026/12/01/gemini-omni-video.mp4"],
+    "error": "",
+    "credits_deducted": 647
+  },
+  "request_id": "c72e14a9-60b3-48f1-9c25-4e8a3b910d02"
+}
+```
+
+### 计费
+
+Gemini Omni Video 按视频固定计费，价格由分辨率和时长决定；参考图不另收费。
+
+| 分辨率 | 4 秒 | 6 秒 | 8 秒 | 10 秒 |
+| --- | --- | --- | --- | --- |
+| 720p | 485 | 647 | 808 | 970 |
+| 1080p | 485 | 647 | 808 | 970 |
+| 4k | 1,131 | 1,293 | 1,454 | 1,616 |
+
+<Note>
+  表中为每个视频的积分。默认 6 秒 720p 或 1080p 视频消耗 647 积分。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Gemini Omni Video API 参考](/zh/api-reference/endpoint/submit-gemini-omni-video)。

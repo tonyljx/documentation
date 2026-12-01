@@ -1,0 +1,63 @@
+---
+title: "Wan 2.7 Image Pro"
+description: "Generate 1K, 2K, or 4K images and multi-reference edits with Alibaba Wan 2.7 Image Pro"
+icon: "image"
+---
+
+## Wan 2.7 Image Pro
+
+Wan 2.7 Image Pro (`wan-2.7-image-pro`) upgrades [Wan 2.7 Image](/models/wan-2-7-image) with higher visual fidelity and `4K` text-to-image support — all at a flat **84 credits** per image across `1K`, `2K` (default), and `4K`.
+
+Note: `resolution: "4K"` is supported for text-to-image only and is rejected when `image_urls` is non-empty (use `1K` or `2K` when editing reference images).
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–4,000 characters |
+| `image_urls` | No | Up to 9 public HTTP(S) image URLs (only valid with `1K` or `2K`) |
+| `aspect_ratio` | No | `1:1` (default), `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3` |
+| `resolution` | No | `1K`, `2K` (default), `4K` (case-insensitive; `4K` rejected when `image_urls` is provided) |
+| `negative_prompt` | No | At most 1,000 characters |
+| `thinking_mode` | No | `true` or `false` |
+| `seed` | No | Non-negative integer (`>= 0`) |
+
+```json
+{
+  "prompt": "Aerial photograph of terraced tea hills in morning mist with golden sunbeams",
+  "aspect_ratio": "16:9",
+  "resolution": "4K",
+  "thinking_mode": true
+}
+```
+
+Submit to `POST /api/v1/task/submit/wan-2.7-image-pro`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 84
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Resolution | Credits per image |
+| --- | --- |
+| 1K / 2K / 4K | 84 |
+
+<Note>
+  Each request produces one watermark-free image at a flat 84 credits across `1K`, `2K`, and `4K`. Reference images do not change the price. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Wan 2.7 Image Pro API reference](/api-reference/endpoint/submit-wan-2-7-image-pro) for the machine-readable Schema.

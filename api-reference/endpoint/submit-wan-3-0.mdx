@@ -1,0 +1,25 @@
+---
+title: "Submit Wan 3.0 task"
+description: "POST a Wan 3.0 text-to-video, first/last-frame, or multi-reference video task"
+openapi: "POST /api/v1/task/submit/wan-3.0"
+---
+
+## Submit task
+
+`prompt` is required. Use `first_frame_image` (and optional `last_frame_image`) for frame-guided generation, or `reference_image_urls` (up to 10) for multi-reference generation, plus optional `reference_audio_urls` (up to 5). `resolution` is `480p`, `720p` (default), or `1080p`; `duration` is `2`–`30` seconds (default `5`).
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/wan-3.0 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "A ceramic teacup steaming on a wooden windowsill during gentle rain",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "duration": 5,
+    "generate_audio": true
+  }'
+```
+
+The gateway bills per second: 480p = 65, 720p = 129, 1080p = 257 credits. Audio and reference media do not change the price. Read `/pricing` for the current amount.

@@ -1,0 +1,24 @@
+---
+title: "Submit Ideogram V3 task"
+description: "POST an Ideogram V3 text-to-image, remix, or masked edit task"
+openapi: "POST /api/v1/task/submit/ideogram-v3"
+---
+
+## Submit task
+
+`prompt` is required. Omit `image_url` for text-to-image, pass `image_url` (with optional `strength`) for remix, or pass `image_url` + `mask_url` (without `strength`) for masked editing. Each accepted request produces one image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/ideogram-v3 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Vintage letterpress poster reading \"AUTUMN JAZZ NIGHT\" with warm brass trumpet illustration",
+    "rendering_speed": "BALANCED",
+    "style": "DESIGN",
+    "image_size": "portrait_4_3"
+  }'
+```
+
+The gateway charges per image by `rendering_speed`: TURBO = 27, BALANCED = 54, QUALITY = 77 credits. Read `/pricing` for the current amount. See the [Ideogram V3 model guide](/models/ideogram-v3) for full parameter details.

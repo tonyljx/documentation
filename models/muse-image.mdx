@@ -1,0 +1,57 @@
+---
+title: "Muse Image"
+description: "Generate or edit one image quickly at low cost with Muse Image and up to 9 reference images"
+icon: "image"
+---
+
+## Muse Image
+
+Muse Image is Muse's lightweight, low-cost image generation and multi-reference editing model. Omit `image_urls` for rapid concept generation, or pass up to 9 public HTTP(S) reference images for style and subject guidance.
+
+Each accepted request produces one image at a flat 8 credits.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–5,000 characters |
+| `image_urls` | No | Up to 9 public HTTP(S) image URLs |
+| `aspect_ratio` | No | `auto` (default), `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3` |
+
+```json
+{
+  "prompt": "Isometric cozy bookshop interior with warm pendant lamps and indoor plants",
+  "aspect_ratio": "4:3"
+}
+```
+
+Submit to `POST /api/v1/task/submit/muse-image`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 8
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Tier | Credits per image |
+| --- | --- |
+| Standard | 8 |
+
+<Note>
+  Each request produces one image at a flat 8 credits regardless of `aspect_ratio` or reference image count. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Muse Image API reference](/api-reference/endpoint/submit-muse-image) for the machine-readable Schema.

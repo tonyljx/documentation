@@ -1,0 +1,25 @@
+---
+title: "Submit Vidu Q3 Turbo task"
+description: "POST a Vidu Q3 Turbo fast text-to-video or first/last-frame image-to-video task"
+openapi: "POST /api/v1/task/submit/vidu-q3-turbo"
+---
+
+## Submit task
+
+`prompt` is required. Omit `image_urls` for text-to-video, or pass 1–2 HTTP(S) URLs for first-frame / first-and-last-frame generation (omitting `aspect_ratio`). `resolution` is `540p`, `720p` (default), or `1080p`; `duration` is `1`–`16` seconds (default `5`).
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/vidu-q3-turbo \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Time-lapse clouds sweeping over snow-capped peaks at dawn",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "duration": 5,
+    "generate_audio": true
+  }'
+```
+
+The gateway bills per second: 540p = 54, 720p = 93, 1080p = 100 credits. Read `/pricing` for the current amount.

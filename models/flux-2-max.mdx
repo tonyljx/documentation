@@ -1,0 +1,68 @@
+---
+title: "FLUX.2 Max"
+description: "Generate or edit high-megapixel images with Black Forest Labs FLUX.2 Max from 1MP to 4MP"
+icon: "image"
+---
+
+## FLUX.2 Max
+
+FLUX.2 Max is Black Forest Labs' top-tier FLUX.2 model for studio photography, complex multi-reference composition, and high-resolution print assets from `1MP` up to `4MP` (`2MP` default).
+
+Omit `image_urls` for text-to-image, or pass up to 8 public HTTP(S) reference images with no per-reference surcharge. Note that `steps` and `guidance` are not accepted on `flux-2-max`.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–5,000 characters |
+| `image_urls` | No | Up to 8 public HTTP(S) image URLs |
+| `aspect_ratio` | No | `1:1` (default), `auto`, `4:3`, `3:4`, `16:9`, `9:16`, `3:2`, `2:3`, `21:9`, `9:21` |
+| `resolution` | No | `1MP`, `2MP` (default), `3MP`, `4MP` (case-insensitive) |
+| `output_format` | No | `jpeg` (default), `png`, `webp` |
+| `prompt_upsampling` | No | `true` or `false` |
+| `safety_tolerance` | No | Integer `0`–`5` |
+| `seed` | No | Non-negative integer (`>= 0`) |
+
+```json
+{
+  "prompt": "Luxury wristwatch macro shot on dark slate with water droplets, crisp reflections",
+  "aspect_ratio": "4:3",
+  "resolution": "2MP",
+  "output_format": "png",
+  "prompt_upsampling": true
+}
+```
+
+Submit to `POST /api/v1/task/submit/flux-2-max`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 124
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Resolution | Credits per image |
+| --- | --- |
+| 1MP | 87 |
+| 2MP | 124 |
+| 3MP | 160 |
+| 4MP | 197 |
+
+<Note>
+  Each request produces one image. Reference images, `aspect_ratio`, and `output_format` do not change the price. `/pricing` remains the current source of truth.
+</Note>
+
+See the [FLUX.2 Max API reference](/api-reference/endpoint/submit-flux-2-max) for the machine-readable Schema.

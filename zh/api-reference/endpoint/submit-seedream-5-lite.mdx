@@ -1,0 +1,24 @@
+---
+title: "提交 Seedream 5.0 Lite 任务"
+description: "POST 字节跳动 Seedream 5.0 Lite 2K/3K/4K 图像任务"
+openapi: "POST /api/v1/task/submit/seedream-5-lite"
+---
+
+## 提交任务
+
+`prompt`（4–2,995 个字符）必填。文生图时省略 `image_urls`；多参考图编辑时最多传入 14 个公网 HTTP(S) 图片 URL。`resolution` 可选 `2K`（默认）、`3K` 或 `4K`。每个被接受的请求生成一张图片。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/seedream-5-lite \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "洞石台面上的极简护肤品瓶身商业静物摄影，柔和植物光影",
+    "aspect_ratio": "4:3",
+    "resolution": "4K",
+    "output_format": "png"
+  }'
+```
+
+网关对 `2K`、`3K` 与 `4K` 统一按每张 44 积分计费，参考图不加收费用。具体积分以 `/pricing` 为准。 完整参数说明请查看 [Seedream 5.0 Lite 模型指南](/zh/models/seedream-5-lite)。

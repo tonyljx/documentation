@@ -1,0 +1,25 @@
+---
+title: "提交 LTX 2.5 Fast 任务"
+description: "POST LTX 2.5 Fast 文生视频、图生视频或音频驱动视频任务"
+openapi: "POST /api/v1/task/submit/ltx-2.5-fast"
+---
+
+## 提交任务
+
+`prompt` 必填。传 `image_url` 走图生视频，传 `audio_url`（可搭配 `image_url`）走音频驱动视频。`resolution` 支持 `720p`、`1080p`（默认）或 `1440p`；`duration` 支持 `6`（默认）至 `20` 的偶数秒（`1440p` 或 `48`/`50` fps 下限 `6`/`8`/`10` 秒）。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/ltx-2.5-fast \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "慢动作下霓虹倒影柏油路面泛起层层雨滴涟漪",
+    "aspect_ratio": "16:9",
+    "resolution": "1080p",
+    "duration": 6,
+    "fps": 24
+  }'
+```
+
+网关按秒计费：720p = 84、1080p = 120、1440p = 176 积分/秒。实时费率以 `/pricing` 为准。

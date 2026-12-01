@@ -1,0 +1,21 @@
+---
+title: "Submit Recraft Crisp Upscale task"
+description: "POST a Recraft Crisp Upscale image enhancement task"
+openapi: "POST /api/v1/task/submit/recraft-crisp-upscale"
+---
+
+## Submit task
+
+`image_url` (public HTTP(S) URL) is required. This endpoint is promptless and does not accept `prompt`. Each accepted request produces one upscaled image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/recraft-crisp-upscale \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "image_url": "https://example.com/product-draft.png"
+  }'
+```
+
+The gateway charges a flat 4 credits per request. Read `/pricing` for the current amount. See the [Recraft Crisp Upscale model guide](/models/recraft-crisp-upscale) for full parameter details.

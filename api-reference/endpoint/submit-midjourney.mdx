@@ -1,0 +1,26 @@
+---
+title: "Submit Midjourney task"
+description: "POST a Midjourney image generation task"
+openapi: "POST /api/v1/task/submit/midjourney"
+---
+
+## Submit task
+
+`prompt` is required. Choose `speed` (`relax`, `fast` default, or `turbo` on V7 and earlier) and `version` (`8.2` default, including `niji-8`/`niji-7`/`niji-6`). Each accepted request returns up to 4 grid images.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/midjourney \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Architectural courtyard pavilion surrounded by autumn maples and mist, morning light",
+    "speed": "fast",
+    "version": "8.2",
+    "aspect_ratio": "16:9",
+    "stylize": 250,
+    "raw": true
+  }'
+```
+
+The gateway charges per request by `speed`: Relax = 70, Fast = 85, Turbo = 154 credits. Read `/pricing` for the current amount. See the [Midjourney model guide](/models/midjourney) for full parameter details.

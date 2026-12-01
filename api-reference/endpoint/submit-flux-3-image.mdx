@@ -1,0 +1,24 @@
+---
+title: "Submit FLUX.3 task"
+description: "POST a Black Forest Labs FLUX.3 image generation or editing task"
+openapi: "POST /api/v1/task/submit/flux-3-image"
+---
+
+## Submit task
+
+`prompt` is required. Omit `image_urls` for generation, or provide up to 8 public HTTP(S) image URLs for editing. `resolution` accepts `768sq`, `1k` (default), `1.5k`, `2k`, or `4k` (`negative_prompt` and pixel `size` strings are not accepted). Each accepted request produces one image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/flux-3-image \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Editorial architectural photograph of a cantilevered glass library over a Nordic fjord at dusk",
+    "aspect_ratio": "21:9",
+    "resolution": "2k",
+    "grounding": true
+  }'
+```
+
+The gateway charges per image by `resolution`: 768sq = 51, 1k = 60, 1.5k = 87, 2k = 124, 4k = 748 credits. Reference images do not change the price. Read `/pricing` for the current amount. See the [FLUX.3 model guide](/models/flux-3-image) for full parameter details.

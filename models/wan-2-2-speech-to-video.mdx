@@ -1,0 +1,49 @@
+---
+title: "Wan 2.2 Speech-to-Video"
+description: "Animate a portrait image with speech audio into a 3-7 second lip-synced Wan 2.2 video at 480p, 580p, or 720p"
+icon: "video"
+---
+
+## Wan 2.2 Speech-to-Video
+
+Wan 2.2 Speech-to-Video (`wan-2.2-speech-to-video`) is Alibaba's speech-driven avatar and talking-portrait model. Provide a character or portrait `image_url`, a speech `audio_url`, and a motion/scene `prompt` to generate lip-synced talking videos from 3 to 7 seconds at 480p, 580p, or 720p.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text describing expression, gesture, and camera motion, at most 2,000 characters |
+| `image_url` | Yes | Public HTTP(S) portrait or character image URL |
+| `audio_url` | Yes | Public HTTP(S) speech audio URL |
+| `resolution` | No | `480p` (default), `580p`, or `720p` |
+| `duration` | No | Integer seconds from `3` to `7`, default `5` (rendered at 16 fps for exact integer-second duration) |
+| `negative_prompt` | No | At most 500 characters |
+| `seed` | No | Integer `0` or greater |
+
+Each request produces one speech-synchronized video.
+
+```json
+{
+  "prompt": "Natural studio presenter speaking warmly to camera with subtle hand gestures",
+  "image_url": "https://example.com/presenter.jpg",
+  "audio_url": "https://example.com/voiceover.mp3",
+  "resolution": "720p",
+  "duration": 5
+}
+```
+
+Submit to `POST /api/v1/task/submit/wan-2.2-speech-to-video`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+### Pricing
+
+| Resolution | Credits per second |
+| --- | --- |
+| 480p | 93 |
+| 580p | 139 |
+| 720p | 185 |
+
+<Note>
+  Example: a 5-second 480p speech video costs 93 × 5 = 465 credits. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Wan 2.2 Speech-to-Video API reference](/api-reference/endpoint/submit-wan-2-2-speech-to-video) for the machine-readable Schema.

@@ -1,0 +1,26 @@
+---
+title: "Submit Kling v4 Image task"
+description: "POST a Kling v4 Image 2K/4K/8K generation or multi-reference task"
+openapi: "POST /api/v1/task/submit/kling-v4-image"
+---
+
+## Submit task
+
+`prompt` is required. Omit `image_urls` for text-to-image, or provide up to 10 public HTTP(S) reference URLs. `resolution` accepts `2k` (default), `4k`, or `8k`. Each accepted request produces one image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/kling-v4-image \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Cinematic wide shot of a futuristic alpine research station at sunrise, crisp snow detail",
+    "image_urls": [
+      "https://example.com/station-sketch.jpg"
+    ],
+    "aspect_ratio": "21:9",
+    "resolution": "4k"
+  }'
+```
+
+The gateway charges per image by `resolution` (2k = 87, 4k = 131, 8k = 218 credits) plus 4 credits per reference image in `image_urls`. Read `/pricing` for the current amount. See the [Kling v4 Image model guide](/models/kling-v4-image) for full parameter details.

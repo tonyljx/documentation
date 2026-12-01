@@ -1,0 +1,69 @@
+---
+title: "FLUX.3 Klein"
+description: "使用 Black Forest Labs FLUX.3 Klein 高速低成本生成或编辑 768sq 至 4K 图像"
+icon: "image"
+---
+
+## FLUX.3 Klein
+
+FLUX.3 Klein（`flux-3-klein`）是 Black Forest Labs 推出的高吞吐轻量版 [FLUX.3](/zh/models/flux-3-image)，支持 1–16 步 `steps` 调节、最多 8 张参考图，以及最高 `4k` 输出，起步仅需 10 积分。
+
+每个被接受的请求生成一张图片，参考图不收附加费。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–5,000 个字符 |
+| `image_urls` | 否 | 最多 8 个公网 HTTP(S) 图片 URL |
+| `aspect_ratio` | 否 | `auto`（默认）、`1:1`、`16:9`、`9:16`、`4:3`、`3:4`、`3:2`、`2:3`、`4:5`、`5:4`、`7:5`、`5:7`、`2:1`、`1:2`、`21:9`、`9:21` |
+| `resolution` | 否 | `768sq`、`1k`（默认）、`1.5k`、`2k`、`4k`（不区分大小写） |
+| `steps` | 否 | 整数 `1`–`16` |
+| `output_format` | 否 | `jpeg`（默认）或 `png` |
+| `safety_tolerance` | 否 | 整数 `0`–`5` |
+| `seed` | 否 | 非负整数（`>= 0`） |
+
+```json
+{
+  "prompt": "鼠尾草绿帆布上整齐平铺的露营装备插画",
+  "aspect_ratio": "1:1",
+  "resolution": "1.5k",
+  "steps": 8,
+  "output_format": "png"
+}
+```
+
+提交到 `POST /api/v1/task/submit/flux-3-klein`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 14
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 分辨率 | 每张积分 |
+| --- | --- |
+| 768sq | 10 |
+| 1K (`1k`) | 12 |
+| 1.5K (`1.5k`) | 14 |
+| 2K (`2k`) | 18 |
+| 4K (`4k`) | 45 |
+
+<Note>
+  每个请求生成一张图片。`steps`、`output_format` 与参考图不影响价格。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [FLUX.3 Klein API 参考](/zh/api-reference/endpoint/submit-flux-3-klein)。

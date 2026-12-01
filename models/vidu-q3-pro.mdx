@@ -1,0 +1,55 @@
+---
+title: "Vidu Q3 Pro"
+description: "Generate 1-16 second Vidu Q3 Pro videos with audio from text or first/last frames at 540p, 720p, or 1080p"
+icon: "video"
+---
+
+## Vidu Q3 Pro
+
+Vidu Q3 Pro (`vidu-q3-pro`) is Vidu's high-detail text-to-video and first/last-frame image-to-video model supporting flexible 1–16 second durations at 540p, 720p, or 1080p with native audio enabled by default. For faster, lower-cost drafts using the same request schema, see [Vidu Q3 Turbo](/models/vidu-q3-turbo).
+
+- **Text-to-video**: omit `image_urls` and select `aspect_ratio`.
+- **Image-to-video**: pass 1 URL in `image_urls` for a starting frame, or 2 URLs for a first-to-last frame transition. Omit `aspect_ratio` when `image_urls` is provided.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, at most 5,000 characters |
+| `image_urls` | No | 1–2 public HTTP(S) image URLs (`1` = first frame, `2` = first and last frame) |
+| `aspect_ratio` | No | `16:9` (default), `9:16`, `4:3`, `3:4`, `1:1`. Text-to-video only; must be omitted when `image_urls` is non-empty |
+| `resolution` | No | `540p`, `720p` (default), or `1080p` |
+| `duration` | No | Integer seconds from `1` to `16`, default `5` |
+| `generate_audio` | No | `true` (default) or `false`. Does not change the price |
+| `seed` | No | Integer `0` or greater |
+
+Each request produces one video.
+
+```json
+{
+  "prompt": "A paper lantern lifts into a starry night sky above a mountain village",
+  "image_urls": [
+    "https://example.com/lantern-ground.jpg",
+    "https://example.com/lantern-sky.jpg"
+  ],
+  "resolution": "1080p",
+  "duration": 6,
+  "generate_audio": true
+}
+```
+
+Submit to `POST /api/v1/task/submit/vidu-q3-pro`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+### Pricing
+
+| Resolution | Credits per second |
+| --- | --- |
+| 540p | 108 |
+| 720p | 231 |
+| 1080p | 247 |
+
+<Note>
+  Example: a 5-second 1080p video costs 247 × 5 = 1,235 credits, with or without audio. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Vidu Q3 Pro API reference](/api-reference/endpoint/submit-vidu-q3-pro) for the machine-readable Schema.

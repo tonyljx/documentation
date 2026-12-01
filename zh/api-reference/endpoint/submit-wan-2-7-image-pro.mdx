@@ -1,0 +1,24 @@
+---
+title: "提交 Wan 2.7 Image Pro 任务"
+description: "POST 阿里巴巴 Wan 2.7 Image Pro 图像生成或编辑任务"
+openapi: "POST /api/v1/task/submit/wan-2.7-image-pro"
+---
+
+## 提交任务
+
+`prompt` 必填。文生图时省略 `image_urls`（支持 `1K`、默认 `2K` 与 `4K`）；多参考图编辑时最多传入 9 个公网 HTTP(S) 图片 URL，分辨率限 `1K` 或 `2K`（带 `image_urls` 时拒绝 `4K`）。每个被接受的请求生成一张图片。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/wan-2.7-image-pro \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "金色晨光穿透薄雾的高山茶园梯田航拍风光摄影",
+    "aspect_ratio": "16:9",
+    "resolution": "4K",
+    "thinking_mode": true
+  }'
+```
+
+网关对 `1K`、`2K` 与 `4K` 统一按每张 84 积分计费，参考图不影响价格。具体积分以 `/pricing` 为准。 完整参数说明请查看 [Wan 2.7 Image Pro 模型指南](/zh/models/wan-2-7-image-pro)。

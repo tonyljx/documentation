@@ -1,0 +1,24 @@
+---
+title: "提交 Seedance 2.5 Flash 任务"
+description: "POST Seedance 2.5 Flash 480p 或 720p 文生、首尾帧或多参考视频任务"
+openapi: "POST /api/v1/task/submit/seedance-2.5-flash"
+---
+
+## 提交任务
+
+`prompt` 必填（3–20,000 个字符）。可选传 `first_frame_image`（搭配 `last_frame_image`；此时请省略 `aspect_ratio` 或传 `"adaptive"`）或 1–10 个 `reference_image_urls`，并可传最多 5 个 `reference_audio_urls`。`resolution` 为 `480p` 或 `720p`（默认），`duration` 为 4–30 秒（默认 5）。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/seedance-2.5-flash \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "霓虹夜市小吃摊热气腾腾，蒸汽升入灯笼暖光中",
+    "aspect_ratio": "9:16",
+    "resolution": "720p",
+    "duration": 5
+  }'
+```
+
+网关按秒计费：480p = 143、720p = 316 积分/秒。具体积分以 `/pricing` 为准。

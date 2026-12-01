@@ -1,0 +1,25 @@
+---
+title: "Submit FLUX.3 Klein task"
+description: "POST a Black Forest Labs FLUX.3 Klein generation or editing task"
+openapi: "POST /api/v1/task/submit/flux-3-klein"
+---
+
+## Submit task
+
+`prompt` is required. Omit `image_urls` for generation, or provide up to 8 public HTTP(S) image URLs for editing. `resolution` accepts `768sq`, `1k` (default), `1.5k`, `2k`, or `4k`. Each accepted request produces one image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/flux-3-klein \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Clean flat-lay illustration of camping gear arranged on sage canvas",
+    "aspect_ratio": "1:1",
+    "resolution": "1.5k",
+    "steps": 8,
+    "output_format": "png"
+  }'
+```
+
+The gateway charges per image by `resolution`: 768sq = 10, 1k = 12, 1.5k = 14, 2k = 18, 4k = 45 credits. Reference images do not change the price. Read `/pricing` for the current amount. See the [FLUX.3 Klein model guide](/models/flux-3-klein) for full parameter details.

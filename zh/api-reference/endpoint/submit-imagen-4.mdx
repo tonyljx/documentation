@@ -1,0 +1,25 @@
+---
+title: "提交 Imagen 4 任务"
+description: "POST Google Imagen 4 文生图任务"
+openapi: "POST /api/v1/task/submit/imagen-4"
+---
+
+## 提交任务
+
+`prompt` 必填。通过 `variant`（`fast`、默认 `standard` 或 `ultra`）在速度与细节质量间权衡。每个被接受的请求生成一张图片。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/imagen-4 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "带有拉丝不锈钢清晰铭牌的手工意式咖啡机微距商业摄影",
+    "variant": "standard",
+    "aspect_ratio": "16:9",
+    "negative_prompt": "文字模糊，低对比度",
+    "seed": 42
+  }'
+```
+
+网关按 `variant` 每张计费：Fast = 31、Standard = 62、Ultra = 93 积分。具体积分以 `/pricing` 为准。 完整参数说明请查看 [Imagen 4 模型指南](/zh/models/imagen-4)。

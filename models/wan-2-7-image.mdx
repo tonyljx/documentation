@@ -1,0 +1,63 @@
+---
+title: "Wan 2.7 Image"
+description: "Generate or edit cinematic images at 1K or 2K with Alibaba Wan 2.7 Image and optional thinking mode"
+icon: "image"
+---
+
+## Wan 2.7 Image
+
+Wan 2.7 Image (`wan-2.7-image`) is Alibaba's multimodal image generation and editing model with optional `thinking_mode` reasoning for complex spatial and compositional instructions, plus up to 9 public HTTP(S) reference images.
+
+`resolution` defaults to `2K`, and both `1K` and `2K` share a flat **34 credits** per image without watermarks. Need `4K` text-to-image? Use [Wan 2.7 Image Pro](/models/wan-2-7-image-pro).
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–4,000 characters |
+| `image_urls` | No | Up to 9 public HTTP(S) image URLs |
+| `aspect_ratio` | No | `1:1` (default), `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3` |
+| `resolution` | No | `1K` or `2K` (default, case-insensitive) |
+| `negative_prompt` | No | At most 1,000 characters |
+| `thinking_mode` | No | `true` or `false` |
+| `seed` | No | Non-negative integer (`>= 0`) |
+
+```json
+{
+  "prompt": "Rain-soaked cyberpunk tram station reflected in a puddle, cinematic framing",
+  "aspect_ratio": "16:9",
+  "resolution": "2K",
+  "thinking_mode": true
+}
+```
+
+Submit to `POST /api/v1/task/submit/wan-2.7-image`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 34
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Resolution | Credits per image |
+| --- | --- |
+| 1K / 2K | 34 |
+
+<Note>
+  Each request produces one watermark-free image at a flat 34 credits across `1K` and `2K`. Reference images and `thinking_mode` do not change the price. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Wan 2.7 Image API reference](/api-reference/endpoint/submit-wan-2-7-image) for the machine-readable Schema.

@@ -1,0 +1,24 @@
+---
+title: "提交 Ideogram V3 任务"
+description: "POST Ideogram V3 文生图、重混或蒙版编辑任务"
+openapi: "POST /api/v1/task/submit/ideogram-v3"
+---
+
+## 提交任务
+
+`prompt` 必填。省略 `image_url` 为文生图；传入 `image_url`（可搭配 `strength`）为重混；同时传入 `image_url` 与 `mask_url`（不传 `strength`）为蒙版局部编辑。每个被接受的请求生成一张图片。
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/ideogram-v3 \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "印有“AUTUMN JAZZ NIGHT”字样的复古凸版印刷爵士音乐会海报，配有黄铜小号插画",
+    "rendering_speed": "BALANCED",
+    "style": "DESIGN",
+    "image_size": "portrait_4_3"
+  }'
+```
+
+网关按 `rendering_speed` 每张计费：TURBO = 27、BALANCED = 54、QUALITY = 77 积分。具体积分以 `/pricing` 为准。 完整参数说明请查看 [Ideogram V3 模型指南](/zh/models/ideogram-v3)。

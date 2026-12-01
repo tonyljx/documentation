@@ -1,0 +1,65 @@
+---
+title: "Nano Banana 2.1"
+description: "Generate or edit one image with Google Nano Banana 2.1 using up to 14 reference images at 1K, 2K, or 4K"
+icon: "image"
+---
+
+## Nano Banana 2.1
+
+Nano Banana 2.1 is Google's high-consistency image generation and multi-reference editing model. Omit `image_urls` for text-to-image, or pass up to 14 reference images to blend subjects, layouts, and visual styles into a single cohesive frame.
+
+Each accepted request produces one image, with extreme panoramic and vertical ratios (`1:4`, `4:1`, `1:8`, `8:1`) alongside standard framing.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–20,000 characters |
+| `image_urls` | No | Up to 14 HTTP(S) URLs or base64 `data:image/...` URIs |
+| `aspect_ratio` | No | `auto` (default), `1:1`, `2:3`, `3:2`, `3:4`, `4:3`, `4:5`, `5:4`, `9:16`, `16:9`, `21:9`, `1:4`, `4:1`, `1:8`, `8:1` |
+| `resolution` | No | `1K` (default), `2K`, `4K` (case-insensitive) |
+
+```json
+{
+  "prompt": "Combine the ceramic mug and wooden tray into a sunlit cafe tabletop photo",
+  "image_urls": [
+    "https://example.com/mug.jpg",
+    "https://example.com/tray.jpg"
+  ],
+  "aspect_ratio": "4:5",
+  "resolution": "2K"
+}
+```
+
+Submit to `POST /api/v1/task/submit/nano-banana-2.1`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 22
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Resolution | Credits per image |
+| --- | --- |
+| 1K | 19 |
+| 2K | 22 |
+| 4K | 28 |
+
+<Note>
+  Each request produces one image. `aspect_ratio` and reference images do not change the price. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Nano Banana 2.1 API reference](/api-reference/endpoint/submit-nano-banana-2-1) for the machine-readable Schema.

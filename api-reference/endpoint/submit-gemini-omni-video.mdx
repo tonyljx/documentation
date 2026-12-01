@@ -1,0 +1,24 @@
+---
+title: "Submit Gemini Omni Video task"
+description: "POST a Gemini Omni Video text-to-video or multi-reference video task"
+openapi: "POST /api/v1/task/submit/gemini-omni-video"
+---
+
+## Submit task
+
+`prompt` is required (1–20,000 characters). Omit `image_urls` for text-to-video, or pass 1–7 public HTTP(S) reference image URLs. `resolution` supports `720p` (default), `1080p`, or `4k`, and `duration` supports `4`, `6` (default), `8`, or `10` seconds.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/gemini-omni-video \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Slow cinema camera push toward a lighthouse surrounded by morning mist",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "duration": 6
+  }'
+```
+
+The gateway charges a fixed price per video: 720p and 1080p = 485 / 647 / 808 / 970 credits and 4k = 1,131 / 1,293 / 1,454 / 1,616 credits for 4 / 6 / 8 / 10 seconds. Read `/pricing` for the current amount.

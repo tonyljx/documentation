@@ -1,0 +1,64 @@
+---
+title: "Kling v4 Image"
+description: "使用快手可灵 Kling v4 Image 生成或编辑 2K、4K 与 8K 超高分辨率图像"
+icon: "image"
+---
+
+## Kling v4 Image
+
+Kling v4 Image（`kling-v4-image`）是快手可灵推出的超高分辨率图像生成与多参考图编辑模型，支持 `2k`（默认）、`4k` 与最高 `8k` 输出，并可传入最多 10 张参考图。
+
+文生图时省略 `image_urls`；多图引导编辑时可传入 1–10 张公网 HTTP(S) 参考图。每传入 1 张参考图在基础分辨率档位上加收 **+4 积分**。
+
+### 请求参数
+
+| 参数 | 必填 | 可接受值 |
+| --- | --- | --- |
+| `prompt` | 是 | 非空文本，1–20,000 个字符 |
+| `image_urls` | 否 | 最多 10 个公网 HTTP(S) 图片 URL（每张参考图加收 +4 积分） |
+| `aspect_ratio` | 否 | `auto`（默认）、`1:1`、`16:9`、`9:16`、`4:3`、`3:4`、`3:2`、`2:3`、`21:9` |
+| `resolution` | 否 | `2k`（默认）、`4k`、`8k`（不区分大小写） |
+
+```json
+{
+  "prompt": "日出时分未来感高山科研站宽银幕电影感摄影，雪地纹理清晰",
+  "image_urls": [
+    "https://example.com/station-sketch.jpg"
+  ],
+  "aspect_ratio": "21:9",
+  "resolution": "4k"
+}
+```
+
+提交到 `POST /api/v1/task/submit/kling-v4-image`。保存响应中的 `data.task_id`，再通过 `GET /api/v1/task/{task_id}` 或 `POST /api/v1/task/status` 查询。
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 135
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### 计费
+
+| 分辨率 | 基础每张积分 | 参考图附加费 |
+| --- | --- | --- |
+| 2K (`2k`) | 87 | 每张 `image_urls` +4 积分 |
+| 4K (`4k`) | 131 | 每张 `image_urls` +4 积分 |
+| 8K (`8k`) | 218 | 每张 `image_urls` +4 积分 |
+
+<Note>
+  总积分 = 基础分辨率积分 + `4 × image_urls.length`（例如 `4k` 搭配 1 张参考图为 131 + 4 = 135 积分）。仍应以 `/pricing` 返回值为当前事实依据。
+</Note>
+
+机器可读 Schema 请查看 [Kling v4 Image API 参考](/zh/api-reference/endpoint/submit-kling-v4-image)。

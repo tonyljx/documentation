@@ -1,0 +1,24 @@
+---
+title: "Submit Seedream 5.0 Flash task"
+description: "POST a ByteDance Seedream 5.0 Flash fast image generation or editing task"
+openapi: "POST /api/v1/task/submit/seedream-5-flash"
+---
+
+## Submit task
+
+`prompt` (4–5,000 characters) is required. Omit `image_urls` for generation, or provide up to 10 public HTTP(S) image URLs for editing. `resolution` accepts `1K` (default), `1.5K`, or `2K`. Each accepted request produces one image.
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST https://api.wizzx.ai/api/v1/task/submit/seedream-5-flash \
+  -H "Authorization: Bearer <api_key>" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "prompt": "Vibrant street food stall illustration in Taipei night market, warm lantern glow",
+    "aspect_ratio": "16:9",
+    "resolution": "2K",
+    "output_format": "jpeg"
+  }'
+```
+
+The gateway charges a flat 25 credits per image across `1K`, `1.5K`, and `2K`, with no surcharge for reference images. Read `/pricing` for the current amount. See the [Seedream 5.0 Flash model guide](/models/seedream-5-flash) for full parameter details.

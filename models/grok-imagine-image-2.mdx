@@ -1,0 +1,57 @@
+---
+title: "Grok Imagine Image 2.0"
+description: "Generate or edit one image with xAI Grok Imagine Image 2.0"
+icon: "image"
+---
+
+## Grok Imagine Image 2.0
+
+Grok Imagine Image 2.0 is xAI's image generation and editing model designed for expressive lighting, cinematic portraits, and prompt-faithful edits. Omit `image_urls` for text-to-image, or pass up to 5 public HTTP(S) images for image-to-image editing.
+
+Each accepted request produces one image at a flat credit rate.
+
+### Request parameters
+
+| Parameter | Required | Accepted values |
+| --- | --- | --- |
+| `prompt` | Yes | Non-blank text, 1–5,000 characters |
+| `image_urls` | No | Up to 5 public HTTP(S) image URLs |
+| `aspect_ratio` | No | `1:1` (default), `16:9`, `9:16`, `3:2`, `2:3`, `4:3`, `3:4` |
+
+```json
+{
+  "prompt": "Dramatic twilight portrait of an astronaut standing in desert dunes, warm rim light",
+  "aspect_ratio": "3:2"
+}
+```
+
+Submit to `POST /api/v1/task/submit/grok-imagine-image-2`. Save the returned `data.task_id` and poll `GET /api/v1/task/{task_id}` or `POST /api/v1/task/status`.
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "task_id": "4bbbc9e0-8de8-4f35-a31e-8596c1a6d18a",
+    "status": "SUCCEEDED",
+    "result_urls": [
+      "https://cdn.wizzx.ai/images/2026/12/01/result.png"
+    ],
+    "error": "",
+    "credits_deducted": 29
+  },
+  "request_id": "0d9d7b8e-51f6-4a1e-8d0e-9b7c2a6f4c33"
+}
+```
+
+### Pricing
+
+| Tier | Credits per image |
+| --- | --- |
+| Standard | 29 |
+
+<Note>
+  Each request produces one image at a flat 29 credits regardless of `aspect_ratio` or reference image count. `/pricing` remains the current source of truth.
+</Note>
+
+See the [Grok Imagine Image 2.0 API reference](/api-reference/endpoint/submit-grok-imagine-image-2) for the machine-readable Schema.
