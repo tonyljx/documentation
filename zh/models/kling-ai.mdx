@@ -5,6 +5,10 @@ description: "统一字段的 Kling 文生视频与图生视频提交、查询�
 
 ## 概览
 
+<Tip>
+  **对比全部 Kling API 版本与实时价格**：注册送 **200 免费积分**，前往 [Kling API 专题页](https://wizzx.ai/zh/kling-api) 或 [Kling AI 模型页](https://wizzx.ai/zh/model/kling-ai) 在线试用并获取即时 API Key（失败自动退款）。
+</Tip>
+
 - **重大变更（2025-12-19）**：新增 `text-to-video` 类型支持（多模型支持）；新增 `sound` 参数（仅 V2.6，开启音频生成）；新增 `aspect_ratio` 参数（仅 V2.6，支持 16:9、9:16、1:1）；新增 `kling-v2-6` 模型版本。
 - **重大变更（2025-12-10）**：`mode` → `quality_mode`；`image` → `image_urls`（数组，仅 1 张）；新增必填字段 `type`。
 - 提交：`POST https://api.wizzx.ai/api/v1/task/submit/kling-ai`；轮询：`POST https://api.wizzx.ai/api/v1/task/status`。

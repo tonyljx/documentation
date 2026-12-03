@@ -6,6 +6,10 @@ icon: "music"
 
 ## Suno
 
+<Tip>
+  **Suno V6 API 实时定价与在线试跑**：$0.06/次产出 2 首、注册送 **200 免费积分**，前往 [Suno V6 API 定价页](https://wizzx.ai/zh/model/suno)、[Suno API 指南](https://wizzx.ai/zh/suno-api) 或 [Suno Playground](https://wizzx.ai/zh/playground/suno/suno)。
+</Tip>
+
 Suno V6 是 Suno 的音乐模型。在 Wizzx 上它使用 `suno` model key，并以**音乐动作**的形式提供：`POST /api/v1/music/{action}` 可以创作歌曲与音效、基于已有曲目继续创作、编辑曲目，以及分析或导出曲目。每个动作都是一个异步任务，通过 `POST /api/v1/task/status` 查询，每次调用计费一次。
 
 `POST /api/v1/task/submit/suno` 仍然可用，等同于 `generate` 动作。

@@ -5,6 +5,10 @@ description: "统一字段的 Veo 3.1 文/图/参考图生视频提交与查询�
 
 ## 快速上手
 
+<Tip>
+  **实时价格与在线试用**：在 [Veo API 专题页](https://wizzx.ai/zh/veo-api) 或 [Veo 3 模型页](https://wizzx.ai/zh/model/veo3) 对比 `veo3_fast` / `veo3_lite` / `veo3_quality` 档位单价，注册送 **200 免费积分**。
+</Tip>
+
 - **重大变更（2025-12-10）**：`generation_type` → `type`；枚举改为 `text-to-video` / `image-to-video` / `reference-to-video`。
 - 品牌：Wizzx（第三方 API 聚合），统一使用 `Authorization: Bearer <your_api_key>`.
 - 提交生成：`POST /api/v1/task/submit/veo3`，异步返回 `task_id`。

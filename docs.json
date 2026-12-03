@@ -467,11 +467,19 @@
     "light": "/logo/logo.png",
     "dark": "/logo/logo.png"
   },
+  "banner": {
+    "content": "Start with 200 free trial credits — try 70+ AI models in the [Wizzx Playground](https://wizzx.ai/model) or [get an instant API key](https://wizzx.ai/dashboard/api-keys).",
+    "dismissible": true
+  },
   "navbar": {
     "links": [
       {
         "label": "Models",
         "href": "https://wizzx.ai/model"
+      },
+      {
+        "label": "Pricing",
+        "href": "https://wizzx.ai/pricing"
       },
       {
         "label": "Playground",
@@ -484,8 +492,8 @@
     ],
     "primary": {
       "type": "button",
-      "label": "Dashboard",
-      "href": "https://wizzx.ai/dashboard"
+      "label": "Get API Key",
+      "href": "https://wizzx.ai/dashboard/api-keys"
     }
   },
   "contextual": {

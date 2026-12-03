@@ -6,6 +6,10 @@ icon: "music"
 
 ## Suno
 
+<Tip>
+  **Live Suno V6 API pricing & Playground**: start with **200 free trial credits** ($0.06/request for 2 tracks, no subscription) on the [Suno V6 API pricing page](https://wizzx.ai/model/suno), [Suno API overview](https://wizzx.ai/suno-api), or [Suno Playground](https://wizzx.ai/playground/suno/suno).
+</Tip>
+
 Suno V6 is Suno's music model. On Wizzx it runs under the `suno` model key and is exposed as **music actions**: `POST /api/v1/music/{action}` creates songs and sounds, builds on tracks you already made, edits them, and analyzes or exports them. Every action is one asynchronous task that you poll with `POST /api/v1/task/status`, and each call is billed once.
 
 `POST /api/v1/task/submit/suno` still works and is identical to the `generate` action.
